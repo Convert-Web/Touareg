@@ -41,7 +41,7 @@ Changer le numéro de version `?v=...` dans les balises qui chargent `site.css` 
 
 1. Déposer tout le contenu de ce dossier à la racine d'un dépôt.
 2. Settings → Pages → Branch `main`, dossier `/ (root)`.
-3. Si un nom de domaine est acheté, remplacer `https://convert-web.github.io/Touareg/` dans `index.html` (balises og, canonical, données Google).
+3. Adresse : https://touareg.convertweb.fr/ (fichier `CNAME`, réglé dans Settings → Pages → Custom domain). Pour changer d'adresse, remplacer `https://touareg.convertweb.fr/` dans toutes les pages `.html`, `sitemap.xml` et `robots.txt`. L'ancienne adresse `convert-web.github.io/Touareg/` renvoie automatiquement vers la nouvelle.
 
 ## Points à faire valider par le gérant avant la mise en ligne
 
@@ -73,8 +73,8 @@ Changer le numéro de version `?v=...` dans les balises qui chargent `site.css` 
 2. Dans `js/donnees.js`, mettre ce code : `analytics: { goatcounter: 'letouareg' }`.
 3. Les statistiques apparaissent sur https://letouareg.goatcounter.com, dont l'événement `commande-whatsapp` à chaque commande envoyée.
 
-### Limite de l'adresse github.io
-Les moteurs de recherche ne lisent le `robots.txt` qu'à la racine d'un domaine. Sur `convert-web.github.io/Touareg/`, il n'est donc pas lu. Il le sera dès qu'un nom de domaine (ex. `le-touareg.fr`) sera relié au site. En attendant, déclarer `sitemap.xml` dans Google Search Console.
+### Adresse et moteurs de recherche
+Le site est servi à la racine de `touareg.convertweb.fr` : les moteurs de recherche y lisent `robots.txt` et `sitemap.xml`. La page d'erreur `404.html` utilise `<base href="/">` pour retrouver ses styles et ses images, quelle que soit l'adresse demandée.
 
 ## Fonctions qui font vendre
 
