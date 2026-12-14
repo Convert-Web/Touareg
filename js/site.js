@@ -22,6 +22,9 @@
   const euros = n => fmt.format(n);
   const arrondi = n => Math.round(n * 100) / 100;
   const prixDe = (p, formule) => arrondi(((formule === 'menu' ? p.menu : p.prix) || 0) / (R.diviseurPrix || 1));
+  /* Supplément « gratiné » (tacos) : prix affiché comme les plats */
+  const prixGratine = p => arrondi((p.gratine || 0) / (R.diviseurPrix || 1));
+  const prixUnitaire = (p, formule, gratine) => arrondi(prixDe(p, formule) + (gratine ? prixGratine(p) : 0));
   const echap = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const icone = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -409,6 +412,13 @@
           <div class="pastilles-choix">${listeViandes(p).map(v => `<label class="option"><input type="${p.choix > 1 ? 'checkbox' : 'radio'}" name="viande" value="${echap(v)}"><span>${echap(v)}</span></label>`).join('')}</div>
           <p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Choisissez ${p.choix} viandes.` : 'Choisissez votre viande.'}</p>
         </fieldset>` : p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(obligatoire)</small></label><input class="saisie" id="f-viandes" name="viandes" placeholder="${p.choix > 1 ? 'Ex. kebab et poulet' : 'Ex. kebab'}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
+        ${p.gratine ? `<fieldset class="champ">
+          <legend>Gratiné ? <small>(fromage fondu sur le dessus)</small></legend>
+          <div class="pastilles-choix">
+            <label class="option"><input type="radio" name="gratine" value="" checked><span>Non merci</span></label>
+            <label class="option"><input type="radio" name="gratine" value="oui"><span>Gratiné <span class="prix prix-supp">+ ${euros(prixGratine(p))}</span></span></label>
+          </div>
+        </fieldset>` : ''}
         <div class="champ"><label for="f-note">Une précision ? <small>(sauce, sans oignons…)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates"></textarea></div>
       </div>
       <div class="fiche-pied">
@@ -432,6 +442,7 @@
       formule,
       boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
       base: (f.querySelector('input[name="base"]:checked') || {}).value || '',
+      gratine: !!(f.querySelector('input[name="gratine"]:checked') || {}).value,
       viandes: f.querySelector('[data-viandes]') ? $$('input[name="viande"]:checked', f).map(c => c.value).join(', ') : val('viandes'), note: val('note'),
       qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
     };
@@ -448,7 +459,7 @@
       if (cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = !c.checked && n >= voulu; });
       if (n === voulu) marquerViandes(true);
     }
-    $('[data-fiche-total]', ficheForm).textContent = euros(prixDe(ficheProduit, o.formule) * o.qte);
+    $('[data-fiche-total]', ficheForm).textContent = euros(prixUnitaire(ficheProduit, o.formule, o.gratine) * o.qte);
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
 
@@ -531,17 +542,17 @@
   let commandeEnvoyee = false;
   let panierOuvertA = Date.now();
 
-  const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, o.note].join('|');
+  const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, o.gratine ? 'g' : '', o.note].join('|');
   function ajouterAuPanier(id, o) {
     const k = cleLigne(id, o);
     const existante = panier.find(l => l.k === k);
     if (existante) existante.qte = Math.min(20, existante.qte + o.qte);
-    else panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, note: o.note, qte: o.qte });
+    else panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, gratine: !!o.gratine, note: o.note, qte: o.qte });
     commandeEnvoyee = false;
     suivre('ajout-panier');
     sauver();
   }
-  const prixLigne = l => prixDe(parId[l.id], l.formule) * l.qte;
+  const prixLigne = l => prixUnitaire(parId[l.id], l.formule, l.gratine) * l.qte;
   const totalPanier = () => arrondi(panier.reduce((s, l) => s + prixLigne(l), 0));
   const nbArticles = () => panier.reduce((s, l) => s + l.qte, 0);
 
@@ -563,6 +574,7 @@
     if (l.formule === 'menu') d.push(`Menu${l.boisson ? ' · ' + l.boisson : ''}`);
     if (l.base) d.push('Base : ' + l.base);
     if (l.viandes) d.push((l.viandes.includes(',') ? 'Viandes : ' : 'Viande : ') + l.viandes);
+    if (l.gratine) d.push('Gratiné');
     if (l.note) d.push('« ' + l.note + ' »');
     return d;
   }
@@ -671,7 +683,7 @@
 
   /* Économie par rapport à Uber Eats : seulement quand le site affiche les prix comptoir (diviseurPrix > 1) */
   const economie = () => (R.diviseurPrix || 1) > 1
-    ? arrondi(panier.reduce((s, l) => s + ((l.formule === 'menu' ? parId[l.id].menu : parId[l.id].prix) || 0) * l.qte, 0) - totalPanier())
+    ? arrondi(panier.reduce((s, l) => s + (((l.formule === 'menu' ? parId[l.id].menu : parId[l.id].prix) || 0) + (l.gratine ? parId[l.id].gratine || 0 : 0)) * l.qte, 0) - totalPanier())
     : 0;
 
   /* ---------- « Comme la dernière fois » : la dernière commande envoyée, à recommander en un geste ---------- */
@@ -704,7 +716,7 @@
   function recommander() {
     const d = derniereCommande();
     if (!d) return;
-    d.lignes.forEach(l => ajouterAuPanier(l.id, { formule: l.formule, boisson: l.boisson || '', base: l.base || '', viandes: l.viandes || '', note: l.note || '', qte: l.qte }));
+    d.lignes.forEach(l => ajouterAuPanier(l.id, { formule: l.formule, boisson: l.boisson || '', base: l.base || '', viandes: l.viandes || '', gratine: !!l.gratine, note: l.note || '', qte: l.qte }));
     suivre('recommander');
     rendrePanier();
     ouvrirDialog(panierDlg);
@@ -744,7 +756,7 @@
       const l = panier[Number(m.dataset.menuLigne)];
       if (!l) return;
       panier.splice(panier.indexOf(l), 1);
-      ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson, base: l.base, viandes: l.viandes, note: l.note, qte: l.qte });
+      ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson, base: l.base, viandes: l.viandes, gratine: l.gratine, note: l.note, qte: l.qte });
       suivre('passage-menu');
       return toast(`${parId[l.id].nom} passé en menu`);
     }

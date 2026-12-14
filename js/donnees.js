@@ -89,8 +89,8 @@ window.TOUAREG = {
     { id: 'special',      cat: 'sandwichs', nom: 'Sandwich Spécial',        desc: 'Pita, viande marinée au choix, oignons frits, borcha et cordon bleu.', prix: 9.10, menu: 11.05, choix: 1 },
 
     // Tacos
-    { id: 'tacos-l',      cat: 'tacos', nom: 'Tacos L',  desc: '1 viande au choix.',  prix: 9.10,  menu: 11.05, choix: 1, listeViandes: 'tacos', avis: [75, 4] },
-    { id: 'tacos-xl',     cat: 'tacos', nom: 'Tacos XL', desc: '2 viandes au choix.', prix: 10.40, menu: 13.00, choix: 2, listeViandes: 'tacos', tags: ['populaire'], avis: [87, 8] },
+    { id: 'tacos-l',      cat: 'tacos', nom: 'Tacos L',  desc: '1 viande au choix.',  prix: 9.10,  menu: 11.05, choix: 1, listeViandes: 'tacos', gratine: 1.95, avis: [75, 4] },
+    { id: 'tacos-xl',     cat: 'tacos', nom: 'Tacos XL', desc: '2 viandes au choix.', prix: 10.40, menu: 13.00, choix: 2, listeViandes: 'tacos', gratine: 1.95, tags: ['populaire'], avis: [87, 8] },
 
     // Burgers
     { id: 'big-burger',        cat: 'burgers', nom: 'Big Burger',             desc: '1 steak de 180 g, 2 fromages, salade et tomates.', prix: 7.80,  menu: 10.40, tags: ['populaire'], avis: [80, 5] },
