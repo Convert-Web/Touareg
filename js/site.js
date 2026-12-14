@@ -404,7 +404,11 @@
           <div class="pastilles-choix">${['Tomate', 'Crème fraîche'].map(b => `<label class="option"><input type="radio" name="base" value="${b}"><span>${b}</span></label>`).join('')}</div>
           <p class="erreur" id="err-base" hidden>Choisissez la base de votre pizza.</p>
         </fieldset>` : ''}
-        ${p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(obligatoire)</small></label><input class="saisie" id="f-viandes" name="viandes" placeholder="${p.choix > 1 ? 'Ex. kebab et poulet' : 'Ex. kebab'}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
+        ${p.choix && listeViandes(p).length ? `<fieldset class="champ" data-viandes data-nombre="${p.choix}">
+          <legend>${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(${p.choix > 1 ? `${p.choix} au choix` : 'obligatoire'})</small></legend>
+          <div class="pastilles-choix">${listeViandes(p).map(v => `<label class="option"><input type="${p.choix > 1 ? 'checkbox' : 'radio'}" name="viande" value="${echap(v)}"><span>${echap(v)}</span></label>`).join('')}</div>
+          <p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Choisissez ${p.choix} viandes.` : 'Choisissez votre viande.'}</p>
+        </fieldset>` : p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(obligatoire)</small></label><input class="saisie" id="f-viandes" name="viandes" placeholder="${p.choix > 1 ? 'Ex. kebab et poulet' : 'Ex. kebab'}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
         <div class="champ"><label for="f-note">Une précision ? <small>(sauce, sans oignons…)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates"></textarea></div>
       </div>
       <div class="fiche-pied">
@@ -419,6 +423,7 @@
     ouvrirDialog(fiche);
   }
 
+  const listeViandes = p => ((T.listesViandes || {})[p.listeViandes] || []);
   function lireFiche() {
     const f = ficheForm;
     const formule = (f.querySelector('input[name="formule"]:checked') || {}).value || 'seul';
@@ -426,7 +431,8 @@
     return {
       formule,
       boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
-      base: (f.querySelector('input[name="base"]:checked') || {}).value || '', viandes: val('viandes'), note: val('note'),
+      base: (f.querySelector('input[name="base"]:checked') || {}).value || '',
+      viandes: f.querySelector('[data-viandes]') ? $$('input[name="viande"]:checked', f).map(c => c.value).join(', ') : val('viandes'), note: val('note'),
       qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
     };
   }
@@ -436,6 +442,12 @@
     const bloc = $('[data-bloc-boisson]', ficheForm);
     if (bloc) bloc.hidden = o.formule !== 'menu';
     if (o.base) marquerBase(true);
+    const fsV = $('fieldset[data-viandes]', ficheForm);
+    if (fsV) {
+      const cases = $$('input', fsV), n = cases.filter(c => c.checked).length, voulu = Number(fsV.dataset.nombre);
+      if (cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = !c.checked && n >= voulu; });
+      if (n === voulu) marquerViandes(true);
+    }
     $('[data-fiche-total]', ficheForm).textContent = euros(prixDe(ficheProduit, o.formule) * o.qte);
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
@@ -459,6 +471,14 @@
     if (msg) msg.hidden = valide;
     return valide;
   }
+  /* Viandes en boutons : il faut exactement le nombre demandé */
+  function marquerViandes(valide) {
+    const fs = $('fieldset[data-viandes]', ficheForm);
+    if (!fs) return true;
+    $('#err-viandes').hidden = valide;
+    fs.classList.toggle('invalide', !valide);
+    return valide;
+  }
   /* Base de la pizza : un des deux boutons doit être choisi */
   function marquerBase(valide) {
     const fs = $('fieldset[data-base]', ficheForm);
@@ -477,6 +497,9 @@
     const invalides = obligatoires.filter(c => !verifierChamp(c, c.value.trim().length > 0));
     const fsBase = $('fieldset[data-base]', ficheForm);
     if (fsBase && !marquerBase(!!$('input:checked', fsBase))) invalides.unshift($('input', fsBase));
+    const fsV = $('fieldset[data-viandes]', ficheForm);
+    if (fsV && !marquerViandes($$('input:checked', fsV).length === Number(fsV.dataset.nombre))) invalides.push($('input', fsV));
+    invalides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     if (invalides.length) { invalides[0].focus(); return; }
     const o = lireFiche();
     ajouterAuPanier(ficheProduit.id, o);
@@ -539,7 +562,7 @@
     const d = [];
     if (l.formule === 'menu') d.push(`Menu${l.boisson ? ' · ' + l.boisson : ''}`);
     if (l.base) d.push('Base : ' + l.base);
-    if (l.viandes) d.push('Viande : ' + l.viandes);
+    if (l.viandes) d.push((l.viandes.includes(',') ? 'Viandes : ' : 'Viande : ') + l.viandes);
     if (l.note) d.push('« ' + l.note + ' »');
     return d;
   }
