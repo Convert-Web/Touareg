@@ -202,10 +202,10 @@
   }
 
   function rendreFiltres() {
-    const pilules = [['tout', 'Tout'], ...T.categories.map(c => [c.id, c.nom])];
+    const pilules = T.categories.map(c => [c.id, c.nom]);
     if (favoris.size) pilules.push(['favoris', `<svg class="coeur-mini" aria-hidden="true"><use href="#i-coeur"/></svg>Mes favoris (${favoris.size})`]);
     $('[data-filtres]').innerHTML = pilules.map(([id, nom]) =>
-      `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${id === filtre && !recherche}">${nom}</button>`).join('');
+      `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${enSections() ? id === rayonActif : id === filtre && !recherche}">${nom}</button>`).join('');
   }
 
   // Vue « Tout » : un plat de chaque rayon à tour de rôle, pour une grille variée
@@ -245,24 +245,64 @@
     return T.produits.filter(p => p.cat === filtre);
   }
 
+  /* Sans recherche ni favoris : toute la carte, rayon par rayon, chaque rayon avec son titre */
+  let rayonActif = T.categories[0].id;
+  const enSections = () => filtre === 'tout' && !recherche;
   function rendreCarte() {
-    const liste = platsVisibles();
-    $('[data-carte]').innerHTML = liste.slice(0, limite).map(cartePlat).join('');
-    $('[data-vide]').hidden = liste.length > 0;
     const plus = $('[data-voir-plus]');
-    plus.hidden = liste.length <= limite;
-    plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
+    if (enSections()) {
+      $('[data-carte]').innerHTML = T.categories.map(c => {
+        const plats = T.produits.filter(p => p.cat === c.id);
+        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${plats.map(cartePlat).join('')}` : '';
+      }).join('');
+      $('[data-vide]').hidden = true;
+      plus.hidden = true;
+    } else {
+      const liste = platsVisibles();
+      $('[data-carte]').innerHTML = liste.slice(0, limite).map(cartePlat).join('');
+      $('[data-vide]').hidden = liste.length > 0;
+      plus.hidden = liste.length <= limite;
+      plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
+    }
     rendreFiltres();
-    $$('[data-rayon]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rayon === filtre && !recherche)));
+    majRayonActif(true);
   }
+
+  /* Le bouton du rayon qu'on est en train de regarder s'allume tout seul pendant qu'on fait défiler la carte */
+  function majRayonActif(force) {
+    if (enSections()) {
+      const limiteHaut = ($('.filtres').getBoundingClientRect().bottom || 0) + 40;
+      let actif = T.categories[0].id;
+      $$('[data-section]').forEach(h => { if (h.getBoundingClientRect().top <= limiteHaut) actif = h.dataset.section; });
+      if (actif === rayonActif && !force) return;
+      rayonActif = actif;
+    }
+    const choisi = enSections() ? rayonActif : (recherche ? '' : filtre);
+    $$('[data-filtre]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.filtre === choisi)));
+    $$('[data-rayon]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rayon === choisi)));
+    const pilule = $(`[data-filtre="${choisi}"]`), rail = $('[data-filtres]');
+    if (pilule && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: pilule.offsetLeft - rail.clientWidth / 2 + pilule.clientWidth / 2, behavior: mouvementReduit ? 'auto' : 'smooth' });
+  }
+  let rafRayon = 0;
+  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); }); }, { passive: true });
 
   function choisirFiltre(id, defiler = true) {
     if (id !== 'favoris' && id !== 'tout' && !catParId[id]) return;
-    filtre = id; limite = PAR_PAGE; recherche = '';
+    const avant = enSections();
+    recherche = ''; limite = PAR_PAGE;
     $('[data-recherche]').value = '';
+    if (catParId[id]) {
+      /* Un rayon : on descend jusqu'à son titre dans la carte */
+      filtre = 'tout';
+      if (!avant) rendreCarte();
+      rayonActif = id;
+      majRayonActif(true);
+      const titre = document.getElementById('rayon-' + id);
+      if (titre) titre.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
+    filtre = id;
     rendreCarte();
-    const b = $(`[data-rayon="${id}"]`), rail = $('[data-rayons]');
-    if (b) rail.scrollTo({ left: b.offsetLeft - rail.clientWidth / 2 + b.clientWidth / 2, behavior: 'smooth' });
     if (defiler) $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -359,7 +399,11 @@
           <legend>Boisson du menu</legend>
           <div class="pastilles-choix">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
         </fieldset>` : ''}
-        ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
+        ${p.base ? `<fieldset class="champ" data-base>
+          <legend>Base de la pizza <small>(obligatoire)</small></legend>
+          <div class="pastilles-choix">${['Tomate', 'Crème fraîche'].map(b => `<label class="option"><input type="radio" name="base" value="${b}"><span>${b}</span></label>`).join('')}</div>
+          <p class="erreur" id="err-base" hidden>Choisissez la base de votre pizza.</p>
+        </fieldset>` : ''}
         ${p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(obligatoire)</small></label><input class="saisie" id="f-viandes" name="viandes" placeholder="${p.choix > 1 ? 'Ex. kebab et poulet' : 'Ex. kebab'}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
         <div class="champ"><label for="f-note">Une précision ? <small>(sauce, sans oignons…)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates"></textarea></div>
       </div>
@@ -382,7 +426,7 @@
     return {
       formule,
       boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
-      base: val('base'), viandes: val('viandes'), note: val('note'),
+      base: (f.querySelector('input[name="base"]:checked') || {}).value || '', viandes: val('viandes'), note: val('note'),
       qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
     };
   }
@@ -391,6 +435,7 @@
     const o = lireFiche();
     const bloc = $('[data-bloc-boisson]', ficheForm);
     if (bloc) bloc.hidden = o.formule !== 'menu';
+    if (o.base) marquerBase(true);
     $('[data-fiche-total]', ficheForm).textContent = euros(prixDe(ficheProduit, o.formule) * o.qte);
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
@@ -414,6 +459,14 @@
     if (msg) msg.hidden = valide;
     return valide;
   }
+  /* Base de la pizza : un des deux boutons doit être choisi */
+  function marquerBase(valide) {
+    const fs = $('fieldset[data-base]', ficheForm);
+    if (!fs) return true;
+    $('#err-base').hidden = valide;
+    fs.classList.toggle('invalide', !valide);
+    return valide;
+  }
   ficheForm.addEventListener('input', e => {
     if (e.target.matches('[required]') && e.target.value.trim()) verifierChamp(e.target, true);
   });
@@ -422,6 +475,8 @@
     e.preventDefault();
     const obligatoires = $$('[required]', ficheForm);
     const invalides = obligatoires.filter(c => !verifierChamp(c, c.value.trim().length > 0));
+    const fsBase = $('fieldset[data-base]', ficheForm);
+    if (fsBase && !marquerBase(!!$('input:checked', fsBase))) invalides.unshift($('input', fsBase));
     if (invalides.length) { invalides[0].focus(); return; }
     const o = lireFiche();
     ajouterAuPanier(ficheProduit.id, o);
@@ -513,6 +568,7 @@
     const options = creneauxRetrait();
     const retraitChoisi = options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
     corps.innerHTML = `
+      <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
       <ul class="lignes">${panier.map((l, i) => {
         const p = parId[l.id];
         return `<li class="ligne">
@@ -532,7 +588,7 @@
       }).join('')}</ul>
       ${suggestions()}
       <form class="commande" data-commande novalidate>
-        <h3>Retrait au comptoir</h3>
+        <h3 class="etape-panier"><span aria-hidden="true">2</span>Votre prénom et l’heure</h3>
         ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
         <div class="champ"><label for="c-nom">Votre prénom <small>(obligatoire)</small></label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
@@ -567,9 +623,11 @@
   function suggestions() {
     const dans = new Set(panier.map(l => l.id));
     const rayons = new Set(panier.map(l => parId[l.id].cat));
-    const enMenu = panier.some(l => l.formule === 'menu');
+    const enMenu = panier.some(l => l.formule === 'menu' || Object.keys(l.choix || {}).some(k => /boisson/i.test(k)));
+    /* Un plat qui peut passer en menu propose déjà sa boisson : on ne la propose pas deux fois */
+    const peutMenu = panier.some(l => l.formule !== 'menu' && parId[l.id].menu);
     const manque = {
-      boisson: !rayons.has('boissons') && !enMenu,
+      boisson: !rayons.has('boissons') && !enMenu && !peutMenu,
       dessert: !rayons.has('desserts'),
       accompagnement: !enMenu && !rayons.has('tex-mex') && !dans.has('bucket-frites'),
     };
@@ -578,7 +636,9 @@
     for (const type of ['boisson', 'dessert', 'accompagnement']) if (manque[type] && dispo(type).length) liste.push(dispo(type)[0]);
     for (const type of ['dessert', 'boisson', 'accompagnement']) if (manque[type]) for (const id of dispo(type)) if (liste.length < 3 && !liste.includes(id)) liste.push(id);
     if (!liste.length) return '';
-    const titre = manque.boisson ? 'Une boisson avec ça ?' : manque.dessert ? 'Un petit dessert ?' : 'Un petit plus ?';
+    /* Le titre dit ce qui est proposé : boissons seules, desserts seuls, sinon « Un petit plus ? » */
+    const types = new Set(liste.slice(0, 3).map(id => Object.keys(SUGGESTIONS).find(t => SUGGESTIONS[t].includes(id))));
+    const titre = types.size === 1 && types.has('boisson') ? 'Une boisson avec ça ?' : types.size === 1 && types.has('dessert') ? 'Un petit dessert ?' : 'Un petit plus ?';
     return `<div class="suggestions"><h3>${titre}</h3><div class="suggestions-liste">${liste.slice(0, 3).map(id => {
       const p = parId[id];
       return `<button class="suggestion" type="button" data-suggestion="${id}" aria-label="Ajouter ${echap(p.nom)}, ${euros(prixDe(p))}">
