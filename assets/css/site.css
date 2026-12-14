@@ -1082,3 +1082,74 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
   .bj-boutons { justify-content: center; }
 }
 .option input:checked + span .prix { color: var(--rouge-fonce); }
+
+/* =====================================================================
+   THÈME « ENSEIGNE » (déc. 2026) : plus adulte, même rouge et jaune.
+   Titres en capitales condensées à l'aspect usé, surtitres écrits à la
+   main, rouge plus profond (même famille d'effets que Jumeaux Factory).
+   ===================================================================== */
+@font-face { font-family: 'Bebas Neue'; src: url('../fonts/bebas-neue-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Kaushan Script'; src: url('../fonts/kaushan-script-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root { --f-titre: 'Bebas Neue', 'Arial Narrow', var(--f); --f-script: 'Kaushan Script', cursive; --rouge-profond: #8e0b12; }
+
+/* Papier : fond crème légèrement texturé */
+body {
+  background-color: var(--creme);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+/* Haut de page : rouge profond, rayons très discrets, halo jaune */
+.entete.plein { background: rgba(110, 8, 14, .96); }
+.hero {
+  background:
+    radial-gradient(60% 45% at var(--soleil-x) var(--soleil-y), rgba(255, 194, 26, .2) 0%, rgba(255, 194, 26, 0) 70%),
+    radial-gradient(140% 100% at 70% 30%, #c3141c 0%, var(--rouge-profond) 48%, #3e0609 100%);
+}
+.hero-rayons { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.045) 0deg 7deg, rgba(255,255,255,0) 7deg 18deg); }
+
+/* Logo façon enseigne : « Le » manuscrit jaune, « TOUAREG » en capitales */
+.logo-nom { font-family: var(--f-titre); gap: .25em; align-items: baseline; font-size: 1.7rem; }
+.logo-le { font-family: var(--f-script); color: var(--jaune); font-size: .62em; letter-spacing: 0; }
+.logo-mot { color: var(--blanc); letter-spacing: .08em; text-shadow: 2px 3px 0 rgba(0, 0, 0, .35); }
+@media (min-width: 768px) { .logo-nom { font-size: 2.1rem; } }
+
+/* Titres : capitales condensées, aspect usé */
+.diapo h2, .titre-carte, .duo-titre, .faq-tete h2, .bj-texte h2, .rayon-titre, #fiche-titre, .panier-tete h2 {
+  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
+  -webkit-mask-size: 260px; mask-size: 260px;
+}
+.diapo h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .01em; line-height: .92; font-size: clamp(2.9rem, 14vw, 3.7rem); text-shadow: none; }
+@media (min-width: 768px) { .diapo h1, .diapo h2 { font-size: clamp(3.8rem, 8vw, 6.4rem); } }
+.diapo-sur { font-family: var(--f-script); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 1.1rem; background: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--blanc); }
+.diapo-sur svg { display: none; }
+.titre-carte { color: var(--rouge); font-size: 3rem; letter-spacing: .02em; }
+.titre-carte em { color: var(--rouge); }
+.titre-carte .script { font-family: var(--f-script); color: var(--noir); font-size: .62em; letter-spacing: 0; margin-right: .1em; }
+@media (min-width: 768px) { .titre-carte { font-size: clamp(3.4rem, 6vw, 4.6rem); } }
+.duo-titre, .faq-tete h2 { font-family: var(--f-titre); font-weight: 400; color: var(--rouge); letter-spacing: .03em; font-size: 2.1rem; line-height: 1; text-transform: uppercase; }
+@media (min-width: 768px) { .duo-titre { font-size: 2.4rem; } }
+.etapes-titre { font-family: var(--f-titre); font-weight: 400; color: var(--rouge); font-size: 1.5rem; letter-spacing: .04em; }
+.rayon-titre { font-size: 2.4rem; letter-spacing: .02em; }
+@media (min-width: 1024px) { .rayon-titre { font-size: 3rem; } }
+.rayon-accroche { font-family: var(--f-script); color: var(--noir); font-size: 1.12rem; line-height: 1.3; }
+.rayon-accroche::before { content: '↳ '; color: var(--rouge); }
+.plat h3 { color: var(--rouge); font-size: 1.42rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
+@media (min-width: 768px) { .plat h3 { font-size: 1.6rem; } }
+.offre h3 { font-family: var(--f-titre); font-weight: 400; font-size: 1.75rem; line-height: .95; letter-spacing: .02em; }
+@media (min-width: 768px) { .offre h3 { font-size: 2rem; } }
+
+/* Bandeau commande : rouge profond, titre jaune */
+.bandeau-jaune { background: radial-gradient(120% 120% at 20% 10%, #b3121a 0%, var(--rouge-profond) 50%, #3e0609 100%); }
+.bj-deco i { border-color: rgba(255, 255, 255, .06); }
+.bandeau-jaune .bj-texte h2 { font-family: var(--f-titre); font-weight: 400; color: var(--jaune); font-size: 2.4rem; line-height: .95; letter-spacing: .02em; }
+@media (min-width: 768px) { .bandeau-jaune .bj-texte h2 { font-size: clamp(2.6rem, 4.4vw, 3.6rem); } }
+.bandeau-jaune .bj-texte p { color: rgba(255, 255, 255, .88); }
+.bandeau-jaune .btn-noir { --bg: var(--jaune); --bd: var(--jaune); --fg: var(--noir); }
+.bandeau-jaune .lien-sobre { color: var(--blanc); }
+
+/* Fiche produit et panier */
+.fiche-corps h2 { font-family: var(--f-titre); font-weight: 400; font-size: 2rem; line-height: .95; letter-spacing: .02em; color: var(--rouge); text-transform: uppercase; }
+.panier-tete h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .04em; font-size: 1.9rem; }
+.pied-rouge { background: var(--rouge-profond); }
+.pied-rouge .logo-le { color: #ffe27a; }
+::selection { background: var(--jaune); color: var(--noir); }
