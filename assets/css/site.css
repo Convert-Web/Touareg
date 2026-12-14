@@ -1153,3 +1153,6 @@ body {
 .pied-rouge { background: var(--rouge-profond); }
 .pied-rouge .logo-le { color: #ffe27a; }
 ::selection { background: var(--jaune); color: var(--noir); }
+
+/* Supplément gratiné : espace entre le mot et le prix */
+.prix-supp { margin-left: .35em; }
