@@ -12,6 +12,7 @@ window.TOUAREG = {
     codePostal: '77130',
     ville: 'Montereau-Fault-Yonne',
     telephone: '06 73 82 78 21',
+    telephoneIntl: '+33673827821',
     whatsapp: '33673827821',          // numéro qui reçoit les commandes (format international, sans +)
     email: ['jamel.tp', 'hotmail.com'],   // écrit en deux morceaux contre les robots de spam
     uberEats: 'https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA',
@@ -34,6 +35,7 @@ window.TOUAREG = {
     /* Les prix ci-dessous sont ceux d'Uber Eats. Ils sont tous égaux au prix comptoir × 1,3.
        Mettre 1.3 ici pour afficher les prix comptoir sur le site (ex. 7,80 € → 6,00 €). */
     diviseurPrix: 1,
+    apercu: true,                     // APERÇU avant signature : bandeau + commande par téléphone seulement. À la signature : false.
 
     /* Mesure d'audience GoatCounter (gratuite, sans cookie). Créer un compte sur goatcounter.com,
        puis mettre ici le code choisi (ex. 'letouareg' pour letouareg.goatcounter.com).
