@@ -9,6 +9,7 @@
 
   const T = window.TOUAREG;
   const R = T.reglages;
+  const apercu = !!R.apercu && !/[?&]essai\b/.test(location.search);
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const parId = Object.fromEntries(T.produits.map(p => [p.id, p]));
@@ -640,6 +641,12 @@
       <button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
       <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
       <p class="petit-texte">Pas de WhatsApp ? Appelez le <a href="tel:+33673827821">${R.telephone}</a></p>`;
+    /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
+       (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
+    if (apercu) pied.innerHTML = `
+      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
+      <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
+      <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
 
   /* Panier → menu en un geste : le client choisit juste sa boisson */
