@@ -133,18 +133,15 @@
       const p = parId[d.id];
       return `<div class="diapo${i === 0 ? ' active' : ''}" id="diapo-${i}" role="tabpanel" aria-roledescription="diapositive" aria-label="${i + 1} sur ${diapos.length}"${i ? ' aria-hidden="true"' : ''}>
         <div class="diapo-texte">
-          <span class="diapo-sur">${icone('etincelle')}${echap(d.surtitre)}</span>
+          <span class="diapo-sur">${echap(d.surtitre)}</span>
           <h2>${titreDiapo(d)}</h2>
           <p>${echap(d.texte)}</p>
-          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander${icone('droite')}</button>
+          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
         </div>
         <div class="diapo-visuel">
           <span class="soleil" aria-hidden="true"></span>
           ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, sizes: '(min-width: 768px) 560px, 300px' })}
           <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
-          <svg class="etincelle e1" aria-hidden="true"><use href="#i-etincelle"/></svg>
-          <svg class="etincelle e2" aria-hidden="true"><use href="#i-etincelle"/></svg>
-          <svg class="etincelle e3" aria-hidden="true"><use href="#i-etincelle"/></svg>
         </div>
       </div>`;
     }).join('');
@@ -640,7 +637,7 @@
       ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
       <button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
       <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
-      <p class="petit-texte">Pas de WhatsApp ? Appelez le <a href="tel:+33673827821">${R.telephone}</a></p>`;
+      <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:+33673827821">${R.telephone}</a></p>`;
     /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
        (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
     if (apercu) pied.innerHTML = `
