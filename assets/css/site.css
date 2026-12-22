@@ -1152,3 +1152,23 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .etapes .wrap { display: block; text-align: center; }
 .etapes-titre { margin: 0 0 4px; }
 .etapes-texte { margin: 0 auto; max-width: 46em; font-size: .92rem; line-height: 1.5; color: var(--gris); }
+
+/* =====================================================================
+   Corrections (22/12/2026)
+   ===================================================================== */
+/* L'usure des titres coupait le haut des accents (« PRÉFÉRÉS », « FRÉQUENTES ») :
+   un peu de place au-dessus, reprise par la marge pour que rien ne bouge */
+.diapo h2, .titre-carte, .duo-titre, .faq-tete h2, .bandeau-jaune .bj-texte h2, .fiche-corps h2 { padding-top: .2em; margin-top: -.2em; }
+.fiche-corps h2 { margin-top: calc(6px - .2em); }
+/* Ordinateur : le titre des questions fréquentes passait sous l'en-tête */
+@media (min-width: 900px) { .faq-tete { top: calc(var(--entete) + var(--haut-securite) + 24px); } }
+/* Pied de page : le nom du restaurant avant la phrase */
+.pied .logo { order: 0; }
+/* Ordinateur : les 13 rayons tiennent sur la ligne, « Boissons » était coupé */
+@media (min-width: 1024px) { .filtres { gap: 6px; } .filtre { padding: 0 11px; font-size: .82rem; } }
+/* Nombre de viandes atteint : les autres boutons s'éteignent au lieu de ne rien faire */
+.option input:disabled + span { opacity: .45; cursor: default; }
+/* Message de confirmation affiché dans le panier : en haut, pour ne pas cacher le bouton d'envoi */
+dialog .toast { position: absolute; top: calc(var(--haut-securite) + 76px); bottom: auto; }
+/* Au clavier, le lien « Aller à la carte » devient visible */
+.saut-carte:focus { width: auto; height: auto; clip: auto; overflow: visible; z-index: 100; top: 8px; left: 8px; padding: 12px 18px; border-radius: 12px; background: var(--jaune); color: var(--noir); font-weight: 700; }

@@ -27,7 +27,7 @@
   const prixGratine = p => arrondi((p.gratine || 0) / (R.diviseurPrix || 1));
   const prixUnitaire = (p, formule, gratine) => arrondi(prixDe(p, formule) + (gratine ? prixGratine(p) : 0));
   const echap = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[-’'.]/g, ' ').replace(/\s+/g, ' ').trim();
   const icone = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const lire = (cle, defaut) => { try { const v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; } catch (e) { return defaut; } };
   const suivre = nom => { if (window.mesure) window.mesure(nom); };
@@ -173,17 +173,18 @@
     $('[data-points]').addEventListener('animationend', e => { if (e.animationName === 'minuteur') aller(courant + 1); });
     $('[data-points]').addEventListener('click', e => { const b = e.target.closest('[data-point]'); if (b) aller(Number(b.dataset.point)); });
     btnPause.addEventListener('click', () => { pauseVoulue = !pauseVoulue; majLecture(); });
-    hero.addEventListener('mouseenter', () => { survol = true; majLecture(); });
-    hero.addEventListener('mouseleave', () => { survol = false; majLecture(); });
+    /* À la souris seulement : sur un téléphone, un simple toucher compterait comme un survol et bloquerait le diaporama */
+    hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { survol = true; majLecture(); } });
+    hero.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { survol = false; majLecture(); } });
     hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusClavier = true; majLecture(); } });
     hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
     // glisser du doigt
-    let x0 = null;
-    hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    let x0 = null, y0 = 0;
+    hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     hero.addEventListener('touchend', e => {
       if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) aller(courant + (dx < 0 ? 1 : -1));
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) aller(courant + (dx < 0 ? 1 : -1));
     });
     majLecture();
   }
@@ -239,8 +240,10 @@
     </article>`;
   }
 
+  /* Texte où l'on cherche : nom, description, rayon et étiquettes (« végétarien »…) */
+  const texteRecherche = p => norm([p.nom, p.desc, catParId[p.cat].nom, ...(p.tags || []).map(t => (BADGES[t] || [])[1] || '')].join(' '));
   function platsVisibles() {
-    if (recherche) return T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
+    if (recherche) return T.produits.filter(p => { const t = texteRecherche(p); return recherche.split(' ').every(mot => t.includes(mot)); });
     if (filtre === 'favoris') return T.produits.filter(p => favoris.has(p.id));
     if (filtre === 'tout') return melange;
     return T.produits.filter(p => p.cat === filtre);
@@ -265,6 +268,7 @@
       plus.hidden = liste.length <= limite;
       plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
     }
+    $('[data-resultat]').textContent = enSections() ? '' : `${platsVisibles().length} plat${platsVisibles().length > 1 ? 's' : ''}`;
     rendreFiltres();
     majRayonActif(true);
   }
@@ -285,7 +289,7 @@
     if (pilule && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: pilule.offsetLeft - rail.clientWidth / 2 + pilule.clientWidth / 2, behavior: mouvementReduit ? 'auto' : 'smooth' });
   }
   let rafRayon = 0;
-  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); }); }, { passive: true });
+  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); majNavBasse(); }); }, { passive: true });
 
   function choisirFiltre(id, defiler = true) {
     if (id !== 'favoris' && id !== 'tout' && !catParId[id]) return;
@@ -312,7 +316,7 @@
     let minuteur;
     champ.addEventListener('input', () => {
       clearTimeout(minuteur);
-      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); limite = PAR_PAGE; rendreCarte(); }, 120);
+      minuteur = setTimeout(() => { recherche = norm(champ.value); limite = PAR_PAGE; rendreCarte(); }, 120);
     });
     $('[data-voir-plus]').addEventListener('click', () => { limite += PAR_PAGE; rendreCarte(); });
     $('[data-filtres]').addEventListener('click', e => { const f = e.target.closest('[data-filtre]'); if (f) choisirFiltre(f.dataset.filtre, false); });
@@ -322,8 +326,14 @@
         const id = c.dataset.favori;
         if (favoris.has(id)) favoris.delete(id); else favoris.add(id);
         ecrire('touareg.favoris.v1', [...favoris]);
-        if (filtre === 'favoris' && !favoris.size) filtre = 'tout';
-        rendreCarte();
+        /* Dans « Mes favoris », le plat retiré disparaît de la liste ; ailleurs, seul son cœur change */
+        if (filtre === 'favoris') { if (!favoris.size) filtre = 'tout'; rendreCarte(); }
+        else {
+          const oui = favoris.has(id);
+          c.setAttribute('aria-pressed', String(oui));
+          c.setAttribute('aria-label', `${oui ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${parId[id].nom}`);
+          rendreFiltres();
+        }
         return toast(favoris.has(id) ? `${parId[id].nom} ajouté aux favoris` : 'Retiré des favoris');
       }
       const d = e.target.closest('[data-ajout-direct]');
@@ -519,8 +529,12 @@
   /* ---------- Fenêtres ---------- */
   let dernierFocus = null;
   function ouvrirDialog(d) {
+    if (d.open) return;
     dernierFocus = document.activeElement;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    /* Le message de confirmation doit être dans la fenêtre ouverte, sinon il reste caché derrière */
+    cacherToast();
+    d.append($('[data-toast]'));
     document.body.classList.add('verrou');
   }
   function fermerDialog(d) {
@@ -529,23 +543,27 @@
   const panierDlg = $('#panier');
   [fiche, panierDlg].forEach(d => {
     d.addEventListener('close', () => {
-      if (!fiche.open && !panierDlg.open) document.body.classList.remove('verrou');
+      if (!fiche.open && !panierDlg.open) { document.body.classList.remove('verrou'); document.body.append($('[data-toast]')); }
       if (dernierFocus && document.contains(dernierFocus)) dernierFocus.focus({ preventScroll: true });
     });
-    d.addEventListener('click', e => { if (e.target === d) fermerDialog(d); });
+    /* On ferme en touchant à côté, pas quand on relâche la souris dehors après avoir sélectionné du texte */
+    let appuiDehors = false;
+    d.addEventListener('pointerdown', e => { appuiDehors = e.target === d; });
+    d.addEventListener('click', e => { if (e.target === d && appuiDehors) fermerDialog(d); });
   });
 
   /* ---------- Panier ---------- */
   let panier = lire(CLE_PANIER, []).filter(l => parId[l.id]);
   let commandeEnvoyee = false;
   let panierOuvertA = Date.now();
+  function ouvrirPanier() { panierOuvertA = Date.now(); rendrePanier(); ouvrirDialog(panierDlg); }
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, o.gratine ? 'g' : '', o.note].join('|');
-  function ajouterAuPanier(id, o) {
+  function ajouterAuPanier(id, o, place = panier.length) {
     const k = cleLigne(id, o);
     const existante = panier.find(l => l.k === k);
     if (existante) existante.qte = Math.min(20, existante.qte + o.qte);
-    else panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, gratine: !!o.gratine, note: o.note, qte: o.qte });
+    else panier.splice(place, 0, { k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, gratine: !!o.gratine, note: o.note, qte: o.qte });
     commandeEnvoyee = false;
     suivre('ajout-panier');
     sauver();
@@ -565,6 +583,8 @@
     });
     $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : 'Panier'; });
     $$('.nav-panier').forEach(b => b.classList.toggle('plein', n > 0));
+    /* Lecteurs d'écran : le bouton dit ce qu'il y a dans le panier */
+    $$('.rond-panier').forEach(b => b.setAttribute('aria-label', n ? `Panier : ${n} article${n > 1 ? 's' : ''}, ${euros(totalPanier())}` : 'Panier vide'));
   }
 
   function detailLigne(l) {
@@ -577,7 +597,10 @@
     return d;
   }
 
-  const brouillon = lire('touareg.client.v1', { nom: '', retrait: '', remarque: '' });
+  const brouillon = Object.assign({ nom: '', retrait: '', remarque: '' }, lire('touareg.client.v1', {}));
+  /* Le prénom est gardé d'une visite à l'autre. L'heure de retrait et le mot pour la cuisine ne valent que pour la commande du jour */
+  const cleJour = () => maintenantParis().date.toDateString();
+  if (brouillon.jour !== cleJour()) { brouillon.retrait = ''; brouillon.remarque = ''; }
 
   function rendrePanier() {
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
@@ -586,7 +609,7 @@
         <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
         <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
-        <p>WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:+33673827821"><b>${R.telephone}</b></a>.</p>
+        <p>WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
       </div>`;
       pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
@@ -599,7 +622,7 @@
     }
     const s = statut();
     const options = creneauxRetrait();
-    const retraitChoisi = options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
+    const retraitChoisi = brouillon.jour === cleJour() && options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
     corps.innerHTML = `
       <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
       <ul class="lignes">${panier.map((l, i) => {
@@ -612,7 +635,7 @@
             <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
               <button type="button" data-ligne-qte="${i}" data-delta="-1" aria-label="Retirer un">−</button>
               <output>${l.qte}</output>
-              <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un">+</button>
+              <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un"${l.qte >= 20 ? ' disabled' : ''}>+</button>
             </div>
             <button class="lien-discret" type="button" data-ligne-suppr="${i}">Supprimer</button>
           </div>
@@ -631,13 +654,12 @@
         <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(facultatif)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
       </form>`;
-    panierOuvertA = Date.now();
     pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
       <button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
       <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
-      <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:+33673827821">${R.telephone}</a></p>`;
+      <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>`;
     /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
        (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
     if (apercu) pied.innerHTML = `
@@ -722,8 +744,7 @@
     if (!d) return;
     d.lignes.forEach(l => ajouterAuPanier(l.id, { formule: l.formule, boisson: l.boisson || '', base: l.base || '', viandes: l.viandes || '', gratine: !!l.gratine, note: l.note || '', qte: l.qte }));
     suivre('recommander');
-    rendrePanier();
-    ouvrirDialog(panierDlg);
+    ouvrirPanier();
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-recommander]')) recommander(); });
 
@@ -747,29 +768,36 @@
     ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n').replace(/\n{3,}/g, '\n\n');
   }
 
+  /* Le bouton touché vient de disparaître : au clavier, on repart du haut du panier et non du début de la page */
+  const focusPanier = () => $('[data-fermer-panier]', panierDlg).focus({ preventScroll: true });
   panierDlg.addEventListener('click', e => {
     const q = e.target.closest('[data-ligne-qte]');
     if (q) {
       const i = Number(q.dataset.ligneQte), l = panier[i];
-      l.qte += Number(q.dataset.delta);
+      l.qte = Math.min(20, l.qte + Number(q.dataset.delta));
       if (l.qte <= 0) panier.splice(i, 1);
-      return sauver();
+      sauver();
+      /* Le panier vient d'être redessiné : au clavier, on reste sur le même bouton */
+      const meme = $(`[data-ligne-qte="${i}"][data-delta="${q.dataset.delta}"]`, panierDlg) || $('[data-fermer-panier]', panierDlg);
+      return meme.focus({ preventScroll: true });
     }
     const m = e.target.closest('[data-menu-ligne]');
     if (m) {
       const l = panier[Number(m.dataset.menuLigne)];
       if (!l) return;
-      panier.splice(panier.indexOf(l), 1);
-      ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson, base: l.base, viandes: l.viandes, gratine: l.gratine, note: l.note, qte: l.qte });
+      const place = panier.indexOf(l);
+      panier.splice(place, 1);
+      ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson, base: l.base, viandes: l.viandes, gratine: l.gratine, note: l.note, qte: l.qte }, place);
       suivre('passage-menu');
+      focusPanier();
       return toast(`${parId[l.id].nom} passé en menu`);
     }
     const sug = e.target.closest('[data-suggestion]');
-    if (sug) { const p = parId[sug.dataset.suggestion]; ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 }); return toast(`${p.nom} ajouté`); }
+    if (sug) { const p = parId[sug.dataset.suggestion]; ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 }); focusPanier(); return toast(`${p.nom} ajouté`); }
     const s = e.target.closest('[data-ligne-suppr]');
-    if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); return sauver(); }
+    if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); sauver(); return focusPanier(); }
     if (e.target.closest('[data-fermer-panier]')) return fermerDialog(panierDlg);
-    if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
+    if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; brouillon.retrait = ''; brouillon.remarque = ''; ecrire('touareg.client.v1', brouillon); sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
     if (e.target.closest('[data-envoyer]')) {
       const form = $('[data-commande]', panierDlg);
@@ -781,8 +809,9 @@
         errEnvoi.hidden = false;
         return;
       }
+      /* L'iPhone écrit l'apostrophe « ’ » : N’Golo doit passer */
       const nom = form.nom.value.trim().replace(/\s+/g, ' ');
-      if (!verifierChamp(form.nom, /^[\p{L}][\p{L}' -]{1,39}$/u.test(nom))) { form.nom.focus(); return; }
+      if (!verifierChamp(form.nom, /^[\p{L}][\p{L}'’. -]{1,39}$/u.test(nom))) { form.nom.focus(); return; }
       // Une commande par minute au maximum
       const derniere = Number(lire('touareg.dernier-envoi.v1', 0));
       const attente = Math.ceil((60000 - (Date.now() - derniere)) / 1000);
@@ -791,25 +820,42 @@
         errEnvoi.hidden = false;
         return;
       }
-      const f = { nom, retrait: form.retrait.value, remarque: form.remarque.value.trim() };
+      /* Panier resté ouvert un moment : si l'heure choisie est passée, on propose la suivante et le client confirme */
+      const possibles = creneauxRetrait();
+      let retrait = form.retrait.value;
+      if (!possibles.includes(retrait)) {
+        if (/^Dès que possible/.test(retrait) && /^Dès que possible/.test(possibles[0] || '')) retrait = possibles[0];
+        else {
+          brouillon.retrait = '';
+          rendrePanier();
+          const err = $('#err-envoi', panierDlg);
+          err.textContent = possibles.length ? `L’heure choisie n’est plus disponible. Nouvelle heure proposée : ${possibles[0]}. Vérifiez puis appuyez à nouveau sur « Envoyer ».` : 'Aucune heure de retrait disponible. Appelez-nous.';
+          err.hidden = false;
+          err.scrollIntoView({ block: 'center' });
+          return;
+        }
+      }
+      const f = { nom, retrait, remarque: form.remarque.value.trim() };
       ecrire('touareg.dernier-envoi.v1', Date.now());
       window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
       suivre('commande-whatsapp');
-      ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, note, qte }) => ({ id, formule, boisson, base, viandes, note, qte })) });
+      ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, gratine, note, qte }) => ({ id, formule, boisson, base, viandes, gratine, note, qte })) });
       commandeEnvoyee = true;
       rendrePanier();
     }
   });
   panierDlg.addEventListener('input', e => {
     const form = e.target.closest('[data-commande]'); if (!form) return;
-    brouillon.nom = form.nom.value; brouillon.retrait = form.retrait.value; brouillon.remarque = form.remarque.value;
+    brouillon.nom = form.nom.value; brouillon.remarque = form.remarque.value;
+    if (brouillon.jour !== cleJour()) { brouillon.retrait = ''; brouillon.jour = cleJour(); }
     if (e.target.name === 'nom' && e.target.value.trim().length >= 2) verifierChamp(e.target, true);
     ecrire('touareg.client.v1', brouillon);
   });
-  panierDlg.addEventListener('change', e => { if (e.target.name === 'retrait') { brouillon.retrait = e.target.value; ecrire('touareg.client.v1', brouillon); } });
+  panierDlg.addEventListener('change', e => { if (e.target.name === 'retrait') { brouillon.retrait = e.target.value; brouillon.jour = cleJour(); ecrire('touareg.client.v1', brouillon); } });
 
   /* ---------- Toast ---------- */
   let minuteurToast;
+  function cacherToast() { clearTimeout(minuteurToast); $('[data-toast]').classList.remove('visible'); }
   function toast(txt, { panier = false } = {}) {
     const t = $('[data-toast]');
     t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>${panier ? '<button class="toast-action" type="button" data-ouvrir-panier>Voir le panier</button>' : ''}`;
@@ -820,18 +866,16 @@
   }
 
   /* ---------- Barre de navigation basse : rubrique active ---------- */
-  function brancherNavBasse() {
-    const liens = $$('[data-nav-basse]');
-    if (!liens.length || !('IntersectionObserver' in window)) return;
-    const cibles = { haut: $('.hero'), carte: $('#carte'), infos: $('.duo') };
-    const visibles = new Map();
-    const obs = new IntersectionObserver(entrees => {
-      entrees.forEach(e => visibles.set(e.target, e.intersectionRatio));
-      let meilleur = 'haut', ratio = 0;
-      Object.entries(cibles).forEach(([cle, el]) => { const r = visibles.get(el) || 0; if (r > ratio) { ratio = r; meilleur = cle; } });
-      liens.forEach(l => l.classList.toggle('actif', l.dataset.navBasse === meilleur));
-    }, { threshold: [0, .15, .3, .5, .7] });
-    Object.values(cibles).forEach(el => el && obs.observe(el));
+  function majNavBasse() {
+    const milieu = window.innerHeight * .45;
+    let actif = 'haut';
+    /* Dans l'ordre de la page : la dernière rubrique dont le début est passé */
+    for (const [cle, s] of [['carte', '#carte'], ['infos', '.duo']]) if ($(s).getBoundingClientRect().top <= milieu) actif = cle;
+    $$('[data-nav-basse]').forEach(l => {
+      const oui = l.dataset.navBasse === actif;
+      l.classList.toggle('actif', oui);
+      if (oui) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+    });
   }
 
   /* ---------- Délégation globale ---------- */
@@ -842,7 +886,7 @@
     if (o) { e.preventDefault(); return ouvrirFiche(o.dataset.ouvrirPlat, o.dataset.formule); }
     const r = e.target.closest('[data-rayon], [data-aller-rayon]');
     if (r) { e.preventDefault(); return choisirFiltre(r.dataset.rayon || r.dataset.allerRayon); }
-    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
+    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); return ouvrirPanier(); }
   });
 
   /* En-tête : fond rouge plein dès qu'on quitte le haut de page */
@@ -870,9 +914,10 @@
     else if (a.href.includes('ubereats.com')) suivre('uber-eats');
     else if (a.href.includes('google.com/maps')) suivre(a.dataset.suivi || 'itineraire');
   });
-  brancherNavBasse();
+  majNavBasse();
   surDefilement();
-  setInterval(majStatut, 60 * 1000);
+  /* Chaque minute : ouvert ou fermé, et le jour en surbrillance si minuit est passé */
+  setInterval(() => { majStatut(); rendreHoraires(); }, 60 * 1000);
 
   /* Pour les tests */
   window.__touareg = { statut, creneauxRetrait, messageWhatsApp, panier: () => panier };

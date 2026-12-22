@@ -38,7 +38,7 @@
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/plats/kebab-420.webp" imagesrcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261221a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261222a">
 
 <script type="application/ld+json">
 {
@@ -86,8 +86,9 @@
 </script>
 </head>
 <body>
+<a class="sr saut-carte" href="#carte">Aller à la carte</a>
 <!-- APERÇU : à retirer à la signature du gérant -->
-<div class="apercu-bandeau" role="note"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></div>
+<aside class="apercu-bandeau" aria-label="Site d’aperçu"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></aside>
 
 <!-- Icônes -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -117,7 +118,6 @@
   <symbol id="i-fleche-courbe" viewBox="0 0 80 60"><path d="M6 50C14 22 36 10 64 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M52 2l16 10-14 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="sr" href="#carte">Aller à la carte</a>
 
 <!-- EN-TÊTE -->
 <header class="entete" id="entete">
@@ -192,7 +192,7 @@
           </div>
           <img src="assets/img/plats/kebab-420.webp" srcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Menu sandwich kebab" width="420" height="223" loading="lazy" decoding="async">
           <span class="sticker">N°1</span>
-          <button class="sr" type="button" data-plat="kebab">Commander le menu kebab</button>
+          <button class="sr" type="button" data-plat="kebab" data-formule="menu">Commander le menu kebab</button>
         </article>
         <article class="offre offre-rouge" data-aller-rayon="desserts">
           <div class="offre-texte">
@@ -244,7 +244,7 @@
     <div class="wrap">
       <div class="carte-tete">
         <h2 class="titre-carte" id="titre-carte"><span class="script">Notre</span> carte</h2>
-        <p>63 plats préparés à la commande, place Diderot. Choisissez un rayon, touchez un plat pour le personnaliser, puis ajoutez-le au panier.</p>
+        <p>60 plats préparés à la commande, place Diderot. Choisissez un rayon, touchez un plat pour le personnaliser, puis ajoutez-le au panier.</p>
       </div>
       <div class="reprise-zone" data-reprise hidden></div>
       <div class="filtres" role="tablist" aria-label="Filtrer la carte" data-filtres></div>
@@ -253,7 +253,8 @@
         <svg aria-hidden="true"><use href="#i-loupe"/></svg>
         <input type="search" id="recherche" placeholder="Rechercher un plat…" autocomplete="off" data-recherche>
       </label>
-      <div class="grille-plats" data-carte aria-live="polite"></div>
+      <p class="sr" role="status" data-resultat></p>
+      <div class="grille-plats" data-carte></div>
       <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
       <div class="voir-plus"><button class="btn" type="button" data-voir-plus hidden>Voir plus</button></div>
       <p class="carte-pied">Prix TTC · Menu = le plat + frites + boisson · GPT : galette de pomme de terre · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
@@ -370,7 +371,7 @@
 <nav class="nav-basse" aria-label="Navigation rapide">
   <a href="#haut" data-nav-basse="haut"><svg aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></a>
   <a href="#carte" data-nav-basse="carte"><svg aria-hidden="true"><use href="#i-liste"/></svg><span>Carte</span></a>
-  <button class="nav-panier" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
+  <button class="nav-panier" type="button" data-ouvrir-panier><span class="sr">Ouvrir le panier</span>
     <span class="nav-panier-rond"><svg aria-hidden="true"><use href="#i-sac"/></svg><span class="compteur" data-compteur>0</span></span>
     <span class="prix" data-total-nav>Panier</span>
   </button>
@@ -397,8 +398,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261221a"></script>
-<script src="js/site.js?v=20261221a"></script>
-<script src="js/consentement.js?v=20261221a" defer></script>
+<script src="js/donnees.js?v=20261222a"></script>
+<script src="js/site.js?v=20261222a"></script>
+<script src="js/consentement.js?v=20261222a" defer></script>
 </body>
 </html>
