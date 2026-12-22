@@ -1,7 +1,7 @@
 /* =====================================================================
    LE TOUAREG · Moteur du site
-   Diaporama, rayons, carte, fiche produit, panier, commande WhatsApp,
-   horaires. Aucune dépendance, aucun cookie : le panier reste dans le
+   Affiche du haut, carte en planches, fiche produit, panier, commande
+   WhatsApp, horaires. Aucune dépendance, aucun cookie : le panier reste dans le
    navigateur.
    ===================================================================== */
 (function () {
@@ -49,8 +49,8 @@
     return `<img class="${cls}" src="${base}-420.webp" srcset="${base}-160.webp 160w, ${base}-420.webp 420w, ${base}-600.webp 600w, ${base}-840.webp 840w" sizes="${sizes}" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
   }
 
-  const BADGES = { n1: ['badge-n1', 'N°1 des ventes'], populaire: ['badge-populaire', 'Populaire'], maison: ['badge-maison', 'Signature'], vege: ['badge-vege', 'Végétarien'] };
-  const badges = p => (p.tags || []).map(t => BADGES[t] ? `<span class="badge ${BADGES[t][0]}">${BADGES[t][1]}</span>` : '').join('');
+  /* Petits mots écrits à la main à côté du nom du plat (champ « tags » de donnees.js) */
+  const NOTES = { n1: 'n° 1 des ventes', populaire: 'populaire', maison: 'signature maison', vege: 'végétarien' };
 
   /* ---------- Horaires (heure de Paris) ---------- */
   function maintenantParis() {
@@ -80,7 +80,7 @@
     const s = statut();
     $$('[data-statut]').forEach(el => { el.textContent = texteStatut(s); el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ~${delai} min` : 'Précommande'; });
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commandez pour plus tard'; });
     return s;
   }
 
@@ -115,196 +115,192 @@
     return resultat;
   }
 
-  /* ---------- Diaporama du haut ---------- */
-  function prixBadge(n) {
-    const [e, c] = euros(n).replace(/\s?€/, '').split(',');
-    return `${e}<sup>,${c} €</sup>`;
-  }
-  /* Titre avec la fin mise en valeur en jaune (champ « accent », sinon le dernier mot) */
-  function titreDiapo(d) {
-    const accent = d.accent && d.titre.endsWith(d.accent) ? d.accent : d.titre.split(' ').pop();
-    const debut = d.titre.slice(0, d.titre.length - accent.length).trim();
-    return `${debut ? echap(debut) + ' ' : ''}<span class="accent">${echap(accent)}</span>`;
-  }
-  /* Grand bandeau rouge : la barre jaune du point actif sert de minuteur (fin de l'animation = plat suivant) */
-  function rendreDiapos() {
-    const diapos = T.diaporama.filter(d => parId[d.id]);
-    $('[data-diapos]').innerHTML = diapos.map((d, i) => {
+  /* ---------- Affiche du haut : un mot géant, un plat, un prix ---------- */
+  /* Largeur des capitales Anton (en em) : le mot remplit toute la largeur dès le premier affichage */
+  const CHASSE = { A: .485, B: .479, C: .474, D: .493, E: .412, F: .399, G: .485, H: .499, I: .227, J: .466, K: .472, L: .397, M: .746, N: .498, O: .486, P: .472, Q: .494, R: .477, S: .461, T: .396, U: .474, V: .469, W: .712, X: .484, Y: .446, Z: .41, ' ': .234 };
+  const largeurMot = mot => [...mot].reduce((s, c) => s + (CHASSE[c] || .494), 0).toFixed(3);
+
+  function rendreAffiche() {
+    const plats = T.diaporama.filter(d => parId[d.id]);
+    const zone = $('[data-affiche]'), onglets = $('[data-onglets]');
+    /* Le premier plat est déjà écrit dans index.html (affichage immédiat) : on ne le réécrit que s'il a changé */
+    const dejaLa = zone.firstElementChild && zone.firstElementChild.dataset.affichePlat === plats[0].id;
+    if (dejaLa) $('.affiche-prix', zone).textContent = euros(prixDe(parId[plats[0].id], plats[0].formule));
+    else zone.innerHTML = '';
+    zone.insertAdjacentHTML('beforeend', plats.map((d, i) => {
+      if (i === 0 && dejaLa) return '';
       const p = parId[d.id];
-      return `<div class="diapo${i === 0 ? ' active' : ''}" id="diapo-${i}" role="tabpanel" aria-roledescription="diapositive" aria-label="${i + 1} sur ${diapos.length}"${i ? ' aria-hidden="true"' : ''}>
-        <div class="diapo-texte">
-          <span class="diapo-sur">${echap(d.surtitre)}</span>
-          <h2>${titreDiapo(d)}</h2>
-          <p>${echap(d.texte)}</p>
-          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
-        </div>
-        <div class="diapo-visuel">
-          <span class="soleil" aria-hidden="true"></span>
-          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, sizes: '(min-width: 768px) 560px, 300px' })}
-          <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
+      return `<div class="plat-affiche" id="affiche-${i}" data-affiche-plat="${p.id}" role="tabpanel" aria-labelledby="onglet-${i}"${i ? ' hidden' : ''}>
+        <span class="mot use" style="--l:${largeurMot(d.mot)}" aria-hidden="true">${echap(d.mot)}</span>
+        ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, cls: 'affiche-photo', sizes: '(min-width: 900px) 640px, 92vw' })}
+        <p class="affiche-note main">${echap(d.surtitre)}</p>
+        <div class="affiche-texte"><h2>${echap(d.titre)}</h2><p>${echap(d.texte)}</p></div>
+        <div class="affiche-achat">
+          <p class="affiche-prix main prix">${euros(prixDe(p, d.formule))}</p>
+          <button class="btn btn-jaune" type="button" data-plat="${p.id}" data-formule="${d.formule}">Commander</button>
         </div>
       </div>`;
-    }).join('');
-    $('[data-points]').innerHTML = diapos.map((d, i) =>
-      `<button type="button" role="tab" aria-controls="diapo-${i}" aria-selected="${i === 0}" aria-label="${echap(d.titre)}" data-point="${i}"></button>`).join('');
-
-    const hero = $('.hero');
-    const btnPause = $('[data-pause]');
-    let courant = 0;
-    let pauseVoulue = mouvementReduit; // choix du visiteur (ou réglage « réduire les animations »)
-    let survol = false, focusClavier = false;
-    const majLecture = () => {
-      hero.classList.toggle('en-pause', pauseVoulue || survol || focusClavier);
-      btnPause.setAttribute('aria-label', pauseVoulue ? 'Reprendre le défilement' : 'Mettre en pause le défilement');
-      btnPause.innerHTML = icone(pauseVoulue ? 'lecture' : 'pause');
+    }).join(''));
+    onglets.innerHTML = plats.map((d, i) =>
+      `<button type="button" role="tab" id="onglet-${i}" aria-controls="affiche-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-onglet="${i}">${echap(d.mot[0] + d.mot.slice(1).toLowerCase())}</button>`).join('');
+    const aller = (i, focus) => {
+      const n = (i + plats.length) % plats.length;
+      zone.classList.add('change');
+      $$('.plat-affiche', zone).forEach((el, k) => { el.hidden = k !== n; });
+      $$('[data-onglet]', onglets).forEach((b, k) => { b.setAttribute('aria-selected', String(k === n)); b.tabIndex = k === n ? 0 : -1; if (focus && k === n) b.focus(); });
     };
-    const aller = i => {
-      courant = (i + diapos.length) % diapos.length;
-      $$('.diapo').forEach((el, k) => {
-        const actif = k === courant;
-        el.classList.toggle('active', actif);
-        el.setAttribute('aria-hidden', String(!actif));
-        $$('button', el).forEach(b => { b.tabIndex = actif ? 0 : -1; });
-      });
-      $$('[data-point]').forEach((b, k) => b.setAttribute('aria-selected', String(k === courant)));
-    };
-    if (diapos.length < 2) { $('.hero-commandes').hidden = true; return; }
-    if (mouvementReduit) btnPause.hidden = true;
-    $('[data-points]').addEventListener('animationend', e => { if (e.animationName === 'minuteur') aller(courant + 1); });
-    $('[data-points]').addEventListener('click', e => { const b = e.target.closest('[data-point]'); if (b) aller(Number(b.dataset.point)); });
-    btnPause.addEventListener('click', () => { pauseVoulue = !pauseVoulue; majLecture(); });
-    hero.addEventListener('mouseenter', () => { survol = true; majLecture(); });
-    hero.addEventListener('mouseleave', () => { survol = false; majLecture(); });
-    hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusClavier = true; majLecture(); } });
-    hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
-    // glisser du doigt
-    let x0 = null;
-    hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    hero.addEventListener('touchend', e => {
+    const courant = () => $$('[data-onglet]', onglets).findIndex(b => b.getAttribute('aria-selected') === 'true');
+    onglets.addEventListener('click', e => { const b = e.target.closest('[data-onglet]'); if (b) aller(Number(b.dataset.onglet)); });
+    onglets.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(courant() + (e.key === 'ArrowRight' ? 1 : -1), true); } });
+    /* glisser du doigt */
+    let x0 = null, y0 = null;
+    zone.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    zone.addEventListener('touchend', e => {
       if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) aller(courant + (dx < 0 ? 1 : -1));
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) aller(courant() + (dx < 0 ? 1 : -1));
     });
-    majLecture();
   }
 
-
-  /* ---------- Rayons, filtres et grille de plats ---------- */
-  const PAR_PAGE = 12;
-  let filtre = 'tout', limite = PAR_PAGE, recherche = '';
+  /* ---------- La carte : des planches de couleur, comme une carte imprimée ---------- */
+  let vue = 'carte', recherche = '';          // vue : 'carte' · 'favoris' ; une recherche passe devant
   let favoris = new Set(lire('touareg.favoris.v1', []).filter(id => parId[id]));
+  const platsDe = id => T.produits.filter(p => p.cat === id);
 
-  function rendreRayons() {
-    $('[data-rayons]').innerHTML = T.categories.map(c =>
-      `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 74px, 60px' })}<span>${c.nom}</span></button>`).join('');
-    $$('[data-defiler]').forEach(b => b.addEventListener('click', () => {
-      const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: 'smooth' });
-    }));
-  }
-
-  function rendreFiltres() {
-    const pilules = T.categories.map(c => [c.id, c.nom]);
-    if (favoris.size) pilules.push(['favoris', `<svg class="coeur-mini" aria-hidden="true"><use href="#i-coeur"/></svg>Mes favoris (${favoris.size})`]);
-    $('[data-filtres]').innerHTML = pilules.map(([id, nom]) =>
-      `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${enSections() ? id === rayonActif : id === filtre && !recherche}">${nom}</button>`).join('');
-  }
-
-  // Vue « Tout » : un plat de chaque rayon à tour de rôle, pour une grille variée
-  const melange = (() => {
-    const files = T.categories.map(c => T.produits.filter(p => p.cat === c.id));
-    const out = [];
-    for (let i = 0; out.length < T.produits.length; i++) files.forEach(f => { if (f[i]) out.push(f[i]); });
-    return out;
-  })();
-
-  // Plat sans option à choisir : il part directement au panier
+  /* Dans le rayon « Sandwichs », on écrit « Kebab » : le mot du rayon n'est pas répété à chaque ligne */
+  const nomCourt = p => {
+    const n = p.cat === 'pizza-turque' ? p.nom : p.nom.replace(/^(Sandwich|Pizza|Panini|Salade|Bucket|Assiette)\s+/, '');
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  };
+  /* Plat sans option à choisir : il part directement au panier */
   const ajoutDirect = p => !p.menu && !p.choix && !p.base;
+  /* Tous les plats du rayon au même prix : le prix s'écrit une seule fois, en grand, à côté du titre */
+  function prixCommun(id) {
+    const l = platsDe(id), p = l[0];
+    return l.length > 2 && l.every(x => x.prix === p.prix && x.menu === p.menu) ? p : null;
+  }
 
-  function cartePlat(p) {
-    const fav = favoris.has(p.id);
-    const note = p.avis
-      ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
-      : badges({ tags: (p.tags || []).slice(0, 1) });
-    return `<article class="plat" data-plat-ligne="${p.id}">
-      <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
-      <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
-      <div class="plat-note">${note}</div>
-      <h3>${echap(p.nom)}</h3>
-      <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
-      <div class="plat-prix"><strong class="prix">${euros(prixDe(p))}</strong>${p.menu ? `<small class="prix">ou ${euros(prixDe(p, 'menu'))} en menu</small>` : ''}</div>
-      <div class="plat-actions">
-        <button class="btn-oeil" type="button" data-plat="${p.id}" aria-label="Voir le détail : ${echap(p.nom)}">${icone('oeil')}</button>
-        <button class="btn-ajouter" type="button" ${ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`} aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('sac')}Ajouter</button>
+  function boutonsPrix(p, commun) {
+    const action = f => ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}" data-formule="${f}"`;
+    if (commun) return `<div class="achat"><button class="prix-btn prix-btn-seul" type="button" ${action('seul')} aria-label="Ajouter : ${echap(p.nom)}, ${euros(prixDe(p))}">${icone('plus')}Ajouter</button></div>`;
+    if (!p.menu) return `<div class="achat"><button class="prix-btn" type="button" ${action('seul')} aria-label="Ajouter : ${echap(p.nom)}, ${euros(prixDe(p))}">${icone('plus')}<b class="prix">${euros(prixDe(p))}</b></button></div>`;
+    return `<div class="achat">
+      <button class="prix-btn" type="button" ${action('seul')} aria-label="${echap(p.nom)} seul, ${euros(prixDe(p))}"><b class="prix">${euros(prixDe(p))}</b></button>
+      <button class="prix-btn prix-btn-menu" type="button" ${action('menu')} aria-label="${echap(p.nom)} en menu, ${euros(prixDe(p, 'menu'))}">Menu <b class="prix">${euros(prixDe(p, 'menu'))}</b></button>
+    </div>`;
+  }
+  const noteMain = p => (p.tags || []).slice(0, 1).map(t => NOTES[t] ? `<span class="note-main main">${NOTES[t]}</span>` : '').join('');
+  const noteAvis = p => p.avis && p.avis[1] >= 4 && p.avis[0] >= 80 ? `<span class="note-avis">${p.avis[0]}\u00a0% recommandent <span class="prix">(${p.avis[1]}\u00a0avis)</span></span>` : '';
+
+  /* forme : 'ligne' (photo à côté) · 'tuile' (photo au-dessus) · 'vedette' (grand panneau) */
+  function plat(p, forme, { commun = null, complet = false } = {}) {
+    const tailles = { ligne: '112px', tuile: '(min-width: 900px) 280px, 44vw', vedette: '(min-width: 900px) 560px, 92vw' }[forme];
+    return `<article class="plat plat-${forme}" data-plat-ligne="${p.id}">
+      <button class="plat-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: '', sizes: tailles })}</button>
+      <div class="plat-texte">
+        <h4><button type="button" data-plat="${p.id}" aria-label="${echap(p.nom)}, voir le détail">${echap(complet ? p.nom : nomCourt(p))}</button>${noteMain(p)}</h4>
+        ${p.desc ? `<p>${echap(p.desc)}</p>` : ''}${noteAvis(p)}
       </div>
+      ${boutonsPrix(p, commun)}
     </article>`;
   }
 
-  function platsVisibles() {
-    if (recherche) return T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
-    if (filtre === 'favoris') return T.produits.filter(p => favoris.has(p.id));
-    if (filtre === 'tout') return melange;
-    return T.produits.filter(p => p.cat === filtre);
+  function teteRayon(c, commun) {
+    const prix = commun ? `<p class="rayon-prix main"><span class="prix">${euros(prixDe(commun))}</span>${commun.menu ? `<small>${euros(prixDe(commun, 'menu'))} en menu</small>` : ''}</p>` : '';
+    return `<div class="rayon-tete"><h3 class="use" id="rayon-${c.id}" data-section="${c.id}" tabindex="-1">${echap(c.nom)}</h3>${c.accroche ? `<p class="rayon-accroche main">${echap(c.accroche)}</p>` : ''}${prix}</div>`;
   }
 
-  /* Sans recherche ni favoris : toute la carte, rayon par rayon, chaque rayon avec son titre */
-  let rayonActif = T.categories[0].id;
-  const enSections = () => filtre === 'tout' && !recherche;
-  function rendreCarte() {
-    const plus = $('[data-voir-plus]');
-    if (enSections()) {
-      $('[data-carte]').innerHTML = T.categories.map(c => {
-        const plats = T.produits.filter(p => p.cat === c.id);
-        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${c.accroche ? `<p class="rayon-accroche">${echap(c.accroche)}</p>` : ''}${plats.map(cartePlat).join('')}` : '';
-      }).join('');
-      $('[data-vide]').hidden = true;
-      plus.hidden = true;
-    } else {
-      const liste = platsVisibles();
-      $('[data-carte]').innerHTML = liste.slice(0, limite).map(cartePlat).join('');
-      $('[data-vide]').hidden = liste.length > 0;
-      plus.hidden = liste.length <= limite;
-      plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
-    }
-    rendreFiltres();
+  function planche(pl) {
+    const blocs = pl.rayons.filter(id => catParId[id] && platsDe(id).length).map(id => {
+      const c = catParId[id], liste = platsDe(id), commun = prixCommun(id);
+      const vedette = liste.find(p => p.id === pl.vedette);
+      let corps;
+      if (pl.forme === 'liste') {
+        corps = `<div class="liste-duo">${vedette ? plat(vedette, 'vedette', { complet: true }) : ''}<div class="lignes-plats">${liste.filter(p => p !== vedette).map(p => plat(p, 'ligne')).join('')}</div></div>`;
+      } else if (pl.forme === 'duo') {
+        const viandes = (T.listesViandes || {})[liste[0].listeViandes];
+        corps = `<div class="duo-plats">${liste.map(p => `<div class="duo-plat"><span class="taille use" aria-hidden="true">${echap(p.nom.split(' ').pop())}</span>${plat(p, 'tuile', { complet: true })}</div>`).join('')}</div>
+          ${viandes ? `<p class="duo-viandes"><b>Les viandes :</b> ${echap(viandes.map(v => v.toLowerCase()).join(', ').replace(/, ([^,]+)$/, ' ou $1'))}.${liste[0].gratine ? ` <b>Gratiné :</b> + <span class="prix">${euros(prixGratine(liste[0]))}</span>, fromage fondu sur le dessus.` : ''}</p>` : ''}`;
+      } else {
+        const ordre = vedette ? [vedette, ...liste.filter(p => p !== vedette)] : liste;
+        const serre = pl.rayons.length < 2 ? '' : liste.length > 3 ? ' compacte' : liste.length > 2 ? ' compacte-tel' : '';
+        corps = `<div class="grille${serre}" data-n="${liste.length}">${ordre.map(p => plat(p, 'tuile', { commun }).replace('plat-tuile', p === vedette ? 'plat-tuile plat-large' : 'plat-tuile')).join('')}</div>`;
+      }
+      return `<section class="rayon-bloc" style="--n:${liste.length}" aria-labelledby="rayon-${id}">${teteRayon(c, commun)}${corps}</section>`;
+    }).join('');
+    return `<div class="planche ton-${pl.ton}"><div class="wrap planche-wrap planche-${pl.rayons.length}">${blocs}</div></div>`;
+  }
+
+  function rendreRayons() {
+    const l = T.categories.filter(c => platsDe(c.id).length).map(c => `<a class="rayon" href="#rayon-${c.id}" data-rayon="${c.id}">${echap(c.nom)}</a>`);
+    if (favoris.size) l.push(`<button class="rayon rayon-favoris" type="button" data-voir-favoris>${icone('coeur')}Mes favoris (${favoris.size})</button>`);
+    $('[data-rayons]').innerHTML = l.join('');
     majRayonActif(true);
   }
 
-  /* Le bouton du rayon qu'on est en train de regarder s'allume tout seul pendant qu'on fait défiler la carte */
-  function majRayonActif(force) {
-    if (enSections()) {
-      const limiteHaut = ($('.filtres').getBoundingClientRect().bottom || 0) + 40;
-      let actif = T.categories[0].id;
-      $$('[data-section]').forEach(h => { if (h.getBoundingClientRect().top <= limiteHaut) actif = h.dataset.section; });
-      if (actif === rayonActif && !force) return;
-      rayonActif = actif;
+  /* La carte complète est écrite une fois ; une recherche ou les favoris s'affichent à sa place */
+  function rendreCarte() {
+    const complete = vue === 'carte' && !recherche;
+    const zone = $('[data-carte]'), res = $('[data-resultats]');
+    if (!zone.firstChild) zone.innerHTML = T.planches.map(planche).join('');
+    zone.hidden = !complete;
+    res.hidden = complete;
+    if (!complete) {
+      const liste = recherche
+        ? T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche))
+        : T.produits.filter(p => favoris.has(p.id));
+      $('[data-resultats-titre]').textContent = recherche ? (liste.length ? `${liste.length} plat${liste.length > 1 ? 's' : ''} trouvé${liste.length > 1 ? 's' : ''}` : 'Aucun plat trouvé') : 'Mes favoris';
+      $('[data-resultats-liste]').innerHTML = liste.length ? liste.map(p => plat(p, 'ligne', { complet: true })).join('') : '<p class="vide">Essayez un autre mot, par exemple « poulet » ou « tacos ».</p>';
     }
-    const choisi = enSections() ? rayonActif : (recherche ? '' : filtre);
-    $$('[data-filtre]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.filtre === choisi)));
-    $$('[data-rayon]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rayon === choisi)));
-    const pilule = $(`[data-filtre="${choisi}"]`), rail = $('[data-filtres]');
-    if (pilule && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: pilule.offsetLeft - rail.clientWidth / 2 + pilule.clientWidth / 2, behavior: mouvementReduit ? 'auto' : 'smooth' });
+    majRayonActif(true);
   }
-  let rafRayon = 0;
-  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); }); }, { passive: true });
 
-  function choisirFiltre(id, defiler = true) {
-    if (id !== 'favoris' && id !== 'tout' && !catParId[id]) return;
-    const avant = enSections();
-    recherche = ''; limite = PAR_PAGE;
-    $('[data-recherche]').value = '';
-    if (catParId[id]) {
-      /* Un rayon : on descend jusqu'à son titre dans la carte */
-      filtre = 'tout';
-      if (!avant) rendreCarte();
-      rayonActif = id;
-      majRayonActif(true);
-      const titre = document.getElementById('rayon-' + id);
-      if (titre) titre.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
-      return;
+  /* Le nom du rayon qu'on est en train de regarder se souligne pendant qu'on fait défiler la carte */
+  let rayonActif = '', rayonVoulu = '';
+  function majRayonActif(force) {
+    let actif = '';
+    if (vue === 'carte' && !recherche) {
+      const seuil = $('.barre-rayons').getBoundingClientRect().bottom + 90;
+      /* Sur ordinateur, deux rayons peuvent être côte à côte : on garde celui qui a été choisi, sinon le premier */
+      let haut = -Infinity;
+      $$('[data-section]').forEach(h => {
+        const y = h.getBoundingClientRect().top;
+        if (y > seuil) return;
+        if (y > haut + 8 || h.dataset.section === rayonVoulu) { actif = h.dataset.section; haut = y; }
+      });
     }
-    filtre = id;
+    if (actif === rayonActif && !force) return;
+    rayonActif = actif;
+    $$('[data-rayon]').forEach(b => { if (b.dataset.rayon === actif) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const fav = $('[data-voir-favoris]');
+    if (fav) { if (vue === 'favoris' && !recherche) fav.setAttribute('aria-current', 'true'); else fav.removeAttribute('aria-current'); }
+    const lien = $(`[data-rayon="${actif}"]`), rail = $('[data-rayons]');
+    if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: lien ? lien.offsetLeft - rail.clientWidth / 2 + lien.clientWidth / 2 : 0, behavior: mouvementReduit ? 'auto' : 'smooth' });
+  }
+  /* Bouton rouge du bas : « Voir la carte » ailleurs, « Chercher un plat » quand on est déjà dans la carte */
+  const btnCarte = $('.barre-carte');
+  function majBoutonCarte() {
+    const c = $('#carte').getBoundingClientRect(), dedans = c.top < 0 && c.bottom > window.innerHeight * .6;
+    if (btnCarte.dataset.chercher === String(dedans)) return;
+    btnCarte.dataset.chercher = String(dedans);
+    btnCarte.textContent = dedans ? 'Chercher un plat' : 'Voir la carte';
+  }
+  btnCarte.addEventListener('click', e => {
+    if (btnCarte.dataset.chercher !== 'true') return;
+    e.preventDefault();
+    $('#recherche').focus({ preventScroll: true });
+    $('.recherche').scrollIntoView({ block: 'center' });
+  });
+  let rafRayon = 0;
+  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); majBoutonCarte(); }); }, { passive: true });
+
+  function allerRayon(id) {
+    if (!catParId[id]) return;
+    vue = 'carte'; recherche = ''; rayonVoulu = id;
+    $('[data-recherche]').value = '';
     rendreCarte();
-    if (defiler) $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
+    const titre = document.getElementById('rayon-' + id);
+    if (titre) { titre.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' }); titre.focus({ preventScroll: true }); }
   }
 
   function brancherCarte() {
@@ -312,31 +308,34 @@
     let minuteur;
     champ.addEventListener('input', () => {
       clearTimeout(minuteur);
-      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); limite = PAR_PAGE; rendreCarte(); }, 120);
+      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); vue = 'carte'; rendreCarte(); }, 120);
     });
-    $('[data-voir-plus]').addEventListener('click', () => { limite += PAR_PAGE; rendreCarte(); });
-    $('[data-filtres]').addEventListener('click', e => { const f = e.target.closest('[data-filtre]'); if (f) choisirFiltre(f.dataset.filtre, false); });
-    $('[data-carte]').addEventListener('click', e => {
+    $('[data-recherche-form]').addEventListener('submit', e => { e.preventDefault(); champ.blur(); });
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-toute-la-carte]')) { vue = 'carte'; recherche = ''; champ.value = ''; rendreCarte(); return $('#carte').scrollIntoView({ block: 'start' }); }
+      if (e.target.closest('[data-voir-favoris]')) { vue = 'favoris'; recherche = ''; champ.value = ''; rendreCarte(); return $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' }); }
       const c = e.target.closest('[data-favori]');
       if (c) {
         const id = c.dataset.favori;
         if (favoris.has(id)) favoris.delete(id); else favoris.add(id);
         ecrire('touareg.favoris.v1', [...favoris]);
-        if (filtre === 'favoris' && !favoris.size) filtre = 'tout';
-        rendreCarte();
-        return toast(favoris.has(id) ? `${parId[id].nom} ajouté aux favoris` : 'Retiré des favoris');
+        c.setAttribute('aria-pressed', String(favoris.has(id)));
+        if (vue === 'favoris' && !favoris.size) vue = 'carte';
+        rendreRayons();
+        if (vue === 'favoris') rendreCarte();
+        return;
       }
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
         ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 });
-        toast(`${p.nom} ajouté au panier`, { panier: true });
+        toast(`${p.nom} ajouté`);
       }
     });
-    $('[data-pied-carte]').innerHTML = T.categories.slice(0, 7).map(c => `<li><a href="#carte" data-aller-rayon="${c.id}">${c.nom}</a></li>`).join('');
+    $('[data-pied-carte]').innerHTML = T.categories.map(c => `<li><a href="#rayon-${c.id}" data-aller-rayon="${c.id}">${c.nom}</a></li>`).join('');
   }
 
-  /* ---------- Avis, horaires, prix affichés ---------- */
+  /* ---------- Avis et horaires ---------- */
   /* Les plats les mieux notés (au moins 4 avis), 2 par rayon au maximum, hors boissons */
   function rendrePalmares() {
     const parRayon = {};
@@ -344,29 +343,22 @@
       .sort((a, b) => b.avis[0] - a.avis[0] || b.avis[1] - a.avis[1])
       .filter(p => (parRayon[p.cat] = (parRayon[p.cat] || 0) + 1) <= 2)
       .slice(0, 5);
-    $('[data-palmares]').innerHTML = liste.map(p => `<li class="fav">
-      <span class="fav-img">${detour(detourPlat(p), { alt: '', sizes: '64px' })}</span>
-      <span class="fav-texte">
-        <b>${echap(p.nom)}</b>
-        <span class="fav-note">${icone('etoile')}${p.avis[0]} % recommandé · ${p.avis[1]} avis</span>
-        <span class="fav-prix prix">${euros(prixDe(p))}${p.menu ? ` · menu ${euros(prixDe(p, 'menu'))}` : ''}</span>
-      </span>
-      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('plus')}<span>Ajouter</span></button>
+    $('[data-palmares]').innerHTML = liste.map(p => `<li>
+      <span class="palmares-note">${p.avis[0]}&nbsp;%</span>
+      <span class="palmares-texte"><b>${echap(p.nom)}</b><small>${p.avis[1]} avis sur Uber Eats</small></span>
+      <button class="prix-btn" type="button" data-plat="${p.id}" aria-label="Ajouter : ${echap(p.nom)}, ${euros(prixDe(p))}">${icone('plus')}<b class="prix">${euros(prixDe(p))}</b></button>
     </li>`).join('');
   }
 
+  /* Mêmes heures toute la semaine : une seule ligne, en grand. Sinon le détail jour par jour. */
   function rendreHoraires() {
     const auj = maintenantParis().jour;
-    $('[data-horaires] tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(j => {
-      const c = creneaux(j);
-      const txt = c.length ? c.map(([a, b]) => `${enHeure(a)} – ${enHeure(b)}`).join(' · ') : 'Fermé';
-      return `<tr class="${j === auj ? 'aujourdhui' : ''}"><td>${JOURS[j]}${j === auj ? ' (aujourd’hui)' : ''}</td><td>${txt}</td></tr>`;
-    }).join('');
+    const texte = j => creneaux(j).map(([a, b]) => `${enHeure(a).replace('h00', 'h')} – ${enHeure(b)}`).join(' et ') || 'Fermé';
+    const jours = [1, 2, 3, 4, 5, 6, 0];
+    $('[data-horaires]').innerHTML = jours.every(j => texte(j) === texte(1))
+      ? `<p class="horaires-tous"><span>Tous les jours</span><b>${texte(1)}</b></p>`
+      : `<table><caption class="sr">Horaires d’ouverture</caption><tbody>${jours.map(j => `<tr class="${j === auj ? 'aujourdhui' : ''}"><th scope="row">${JOURS[j]}</th><td>${texte(j)}</td></tr>`).join('')}</tbody></table>`;
     $$('[data-titres]').forEach(el => { el.textContent = R.titresRestaurant.join(', '); });
-  }
-
-  function majPrixAffiches() {
-    $$('[data-prix-de]').forEach(el => { const p = parId[el.dataset.prixDe]; if (p) el.textContent = euros(prixDe(p, el.dataset.formulePrix)); });
   }
 
   /* ---------- Fiche produit ---------- */
@@ -381,13 +373,15 @@
     ficheForm.innerHTML = `
       <div class="fiche-visuel">
         ${detour(detourPlat(p), { alt: p.nom, lazy: false, sizes: '(min-width: 640px) 390px, 280px' })}
+        <button class="rond rond-coeur" type="button" data-favori="${p.id}" aria-pressed="${favoris.has(p.id)}" aria-label="Garder dans mes favoris">${icone('coeur')}</button>
         <button class="rond" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
       <div class="fiche-corps">
         <div>
-          <div class="plat-badges">${badges(p)}</div>
+          ${(p.tags || []).length ? `<p class="fiche-note main">${p.tags.map(t => NOTES[t]).filter(Boolean).join(', ')}</p>` : ''}
           <h2 id="fiche-titre">${echap(p.nom)}</h2>
           ${p.desc ? `<p class="desc">${echap(p.desc)}</p>` : ''}
+          ${p.avis ? `<p class="note-avis">${p.avis[0]} % des clients Uber Eats le recommandent (${p.avis[1]} avis)</p>` : ''}
         </div>
         ${p.menu ? `<fieldset class="champ">
           <legend>Formule</legend>
@@ -513,7 +507,7 @@
     const o = lireFiche();
     ajouterAuPanier(ficheProduit.id, o);
     fermerDialog(fiche);
-    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' en menu' : ''} ajouté`, { panier: true });
+    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' en menu' : ''} ajouté`);
   });
 
   /* ---------- Fenêtres ---------- */
@@ -563,8 +557,9 @@
       el.textContent = n;
       el.classList.toggle('zero', n === 0);
     });
-    $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : 'Panier'; });
-    $$('.nav-panier').forEach(b => b.classList.toggle('plein', n > 0));
+    $$('[data-total]').forEach(el => { el.textContent = euros(totalPanier()); });
+    $$('[data-nb-articles]').forEach(el => { el.textContent = `${n} article${n > 1 ? 's' : ''}`; });
+    $('[data-barre]').classList.toggle('pleine', n > 0);
   }
 
   function detailLigne(l) {
@@ -593,7 +588,7 @@
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/cut/burger-420.webp" width="420" height="347" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/plats/kebab-420.webp" width="420" height="223" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
       pied.innerHTML = `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`;
       return;
     }
@@ -795,7 +790,7 @@
       ecrire('touareg.dernier-envoi.v1', Date.now());
       window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
       suivre('commande-whatsapp');
-      ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, note, qte }) => ({ id, formule, boisson, base, viandes, note, qte })) });
+      ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, gratine, note, qte }) => ({ id, formule, boisson, base, viandes, gratine, note, qte })) });
       commandeEnvoyee = true;
       rendrePanier();
     }
@@ -810,53 +805,29 @@
 
   /* ---------- Toast ---------- */
   let minuteurToast;
-  function toast(txt, { panier = false } = {}) {
+  function toast(txt) {
     const t = $('[data-toast]');
-    t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>${panier ? '<button class="toast-action" type="button" data-ouvrir-panier>Voir le panier</button>' : ''}`;
-    t.classList.toggle('avec-action', panier);
+    t.textContent = txt;
     t.classList.add('visible');
     clearTimeout(minuteurToast);
-    minuteurToast = setTimeout(() => t.classList.remove('visible'), panier ? 4500 : 2400);
-  }
-
-  /* ---------- Barre de navigation basse : rubrique active ---------- */
-  function brancherNavBasse() {
-    const liens = $$('[data-nav-basse]');
-    if (!liens.length || !('IntersectionObserver' in window)) return;
-    const cibles = { haut: $('.hero'), carte: $('#carte'), infos: $('.duo') };
-    const visibles = new Map();
-    const obs = new IntersectionObserver(entrees => {
-      entrees.forEach(e => visibles.set(e.target, e.intersectionRatio));
-      let meilleur = 'haut', ratio = 0;
-      Object.entries(cibles).forEach(([cle, el]) => { const r = visibles.get(el) || 0; if (r > ratio) { ratio = r; meilleur = cle; } });
-      liens.forEach(l => l.classList.toggle('actif', l.dataset.navBasse === meilleur));
-    }, { threshold: [0, .15, .3, .5, .7] });
-    Object.values(cibles).forEach(el => el && obs.observe(el));
+    minuteurToast = setTimeout(() => t.classList.remove('visible'), 2400);
   }
 
   /* ---------- Délégation globale ---------- */
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-plat]');
     if (b) { e.preventDefault(); return ouvrirFiche(b.dataset.plat, b.dataset.formule); }
-    const o = e.target.closest('[data-ouvrir-plat]');
-    if (o) { e.preventDefault(); return ouvrirFiche(o.dataset.ouvrirPlat, o.dataset.formule); }
     const r = e.target.closest('[data-rayon], [data-aller-rayon]');
-    if (r) { e.preventDefault(); return choisirFiltre(r.dataset.rayon || r.dataset.allerRayon); }
+    if (r) { e.preventDefault(); return allerRayon(r.dataset.rayon || r.dataset.allerRayon); }
     if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
   });
 
-  /* En-tête : fond rouge plein dès qu'on quitte le haut de page */
-  const entete = $('#entete');
-  const surDefilement = () => entete.classList.toggle('plein', window.scrollY > 10);
-  window.addEventListener('scroll', surDefilement, { passive: true });
-
   /* ---------- Démarrage ---------- */
-  rendreDiapos();
-  rendreRayons();
+  rendreAffiche();
   rendreCarte();
+  rendreRayons();
   rendrePalmares();
   rendreHoraires();
-  majPrixAffiches();
   majStatut();
   majCompteurs();
   rendrePanier();
@@ -870,8 +841,6 @@
     else if (a.href.includes('ubereats.com')) suivre('uber-eats');
     else if (a.href.includes('google.com/maps')) suivre(a.dataset.suivi || 'itineraire');
   });
-  brancherNavBasse();
-  surDefilement();
   setInterval(majStatut, 60 * 1000);
 
   /* Pour les tests */

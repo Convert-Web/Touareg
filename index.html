@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#e3101b">
+<meta name="theme-color" content="#ab1019">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://touareg.convertweb.fr/">
 <link rel="icon" href="assets/img/favicon.ico" sizes="32x32">
@@ -26,19 +26,18 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sandwich kebab du Touareg sur fond rouge, menu à 10,40 €">
+<meta property="og:image:alt" content="Sandwich kebab du Touareg devant le mot KEBAB en grandes lettres jaunes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Le Touareg · Kebab, tacos, burgers & pizzas à Montereau">
 <meta name="twitter:description" content="Place Diderot à Montereau-Fault-Yonne. Ouvert 7j/7 de 11h à 22h45.">
 <meta name="twitter:image" content="https://touareg.convertweb.fr/assets/img/og-image.jpg">
-<meta name="twitter:image:alt" content="Sandwich kebab du Touareg sur fond rouge, menu à 10,40 €">
+<meta name="twitter:image:alt" content="Sandwich kebab du Touareg devant le mot KEBAB en grandes lettres jaunes">
 
-<link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/kaushan-script-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/plats/kebab-420.webp" imagesrcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261221a">
+<link rel="preload" href="assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/plats/kebab-420.webp" imagesrcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" imagesizes="(min-width: 900px) 640px, 92vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=20261222a">
 
 <script type="application/ld+json">
 {
@@ -86,8 +85,9 @@
 </script>
 </head>
 <body>
+<a class="sr aller-carte" href="#carte">Aller à la carte</a>
 <!-- APERÇU : à retirer à la signature du gérant -->
-<div class="apercu-bandeau" role="note"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></div>
+<aside class="apercu-bandeau" aria-label="Site d’aperçu"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></aside>
 
 <!-- Icônes -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -95,222 +95,123 @@
   <symbol id="i-sac" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.08-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.02.89.9-2.94-.2-.31a8.2 8.2 0 1 1 6.82 3.69Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.97-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5l.37-.43c.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.05 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.71c.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.17-.47-.29Z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.5 4-2 1.4a11 11 0 0 0 6.4 6.4l1.4-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-scooter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7M15 17l-1.5-7H11M13.5 10h3l1.5 4.5M4 13h5l1.5 4"/><path d="M3 8h6"/></g></symbol>
-  <symbol id="i-horloge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
   <symbol id="i-lieu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
-  <symbol id="i-etoile" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4L2.8 9.5l6.4-.8L12 2.8Z"/></symbol>
-  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2V8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-  <symbol id="i-oeil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
   <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.3 0 5.5 3.1 4.2 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-liste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></g></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></g></symbol>
   <symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></g></symbol>
-  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-embleme" viewBox="0 0 32 44"><circle cx="16" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M3 22.5h26" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M16 16.5 25.5 30 16 43.5 6.5 30Zm0 7.5-4.2 6 4.2 6 4.2-6Z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
-  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
-  <symbol id="i-fleche-courbe" viewBox="0 0 80 60"><path d="M6 50C14 22 36 10 64 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M52 2l16 10-14 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="sr" href="#carte">Aller à la carte</a>
-
-<!-- EN-TÊTE -->
-<header class="entete" id="entete">
+<header class="entete">
   <div class="wrap entete-wrap">
-    <a class="logo" href="#haut" aria-label="Le Touareg, retour en haut">
-      <span class="logo-nom"><span class="logo-le">Le</span> <span class="logo-mot">Touareg</span></span>
-    </a>
+    <a class="logo" href="#haut" aria-label="Le Touareg, retour en haut"><span class="logo-le main">Le</span> <span class="logo-mot use">Touareg</span></a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="#carte">La carte</a>
-      <a href="#offres">Nos offres</a>
       <a href="#avis">Avis</a>
-      <a href="#infos">Nous trouver</a>
+      <a href="#infos">Adresse et horaires</a>
+      <a href="tel:+33673827821">06 73 82 78 21</a>
     </nav>
-    <div class="entete-actions">
-      <span class="statut" data-statut>Horaires</span>
-      <a class="btn btn-faim grand-ecran" href="#carte">J’ai faim !</a>
-      <button class="rond rond-panier grand-ecran" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
-        <svg aria-hidden="true"><use href="#i-sac"/></svg>
-        <span class="compteur" data-compteur>0</span>
-      </button>
-    </div>
+    <span class="statut" data-statut>Horaires</span>
+    <button class="entete-panier" type="button" data-ouvrir-panier aria-label="Ouvrir ma commande">
+      <svg aria-hidden="true"><use href="#i-sac"/></svg><span class="compteur zero" data-compteur>0</span>
+    </button>
   </div>
 </header>
 
 <main id="haut">
 
-  <!-- HERO ROUGE -->
-  <section class="hero" aria-roledescription="carrousel" aria-label="Nos spécialités">
-    <h1 class="invisible">Le Touareg, kebab, tacos, burgers et pizzas à Montereau-Fault-Yonne</h1>
-    <div class="hero-deco" aria-hidden="true"><span class="hero-grain"></span></div>
+  <!-- AFFICHE : un mot géant, un plat, un prix (contenu : diaporama dans js/donnees.js) -->
+  <section class="affiche" aria-label="Nos spécialités">
     <div class="wrap">
-      <div class="diapos" data-diapos></div>
-      <div class="hero-commandes">
-        <div class="points" role="tablist" aria-label="Choisir une spécialité" data-points></div>
-        <button class="hero-pause" type="button" data-pause aria-label="Mettre en pause le défilement"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <div class="affiche-zone" data-affiche>
+        <!-- Premier plat écrit ici pour s'afficher tout de suite (même contenu que la 1re ligne de diaporama dans js/donnees.js) -->
+        <div class="plat-affiche" id="affiche-0" data-affiche-plat="kebab" role="tabpanel" aria-labelledby="onglet-0">
+          <span class="mot use" style="--l:2.327" aria-hidden="true">KEBAB</span>
+          <img class="affiche-photo" src="assets/img/plats/kebab-420.webp" srcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" sizes="(min-width: 900px) 640px, 92vw" width="420" height="223" alt="Sandwich Kebab" fetchpriority="high">
+          <p class="affiche-note main">le n° 1 de la maison</p>
+          <div class="affiche-texte"><h2>Menu Sandwich Kebab</h2><p>Viande kebab, salade, tomates et oignons. Servi avec frites et boisson.</p></div>
+          <div class="affiche-achat">
+            <p class="affiche-prix main prix">10,40 €</p>
+            <button class="btn btn-jaune" type="button" data-plat="kebab" data-formule="menu">Commander</button>
+          </div>
+        </div>
       </div>
-      <ul class="rassure">
-        <li><svg aria-hidden="true"><use href="#i-etoile"/></svg>4,2/5 · 190+ avis</li>
-        <li><svg aria-hidden="true"><use href="#i-horloge"/></svg><span data-delai>Prêt en ~20 min</span></li>
-        <li><svg aria-hidden="true"><use href="#i-sac"/></svg>Paiement au comptoir</li>
+      <div class="onglets" role="tablist" aria-label="Choisir une spécialité" data-onglets><button type="button" role="tab" id="onglet-0" aria-controls="affiche-0" aria-selected="true">Kebab</button></div>
+    </div>
+  </section>
+  <div class="frise" aria-hidden="true"></div>
+
+  <!-- EN BREF -->
+  <section class="bref" aria-label="En bref">
+    <div class="wrap bref-wrap">
+      <h1>Kebab, tacos, burgers et pizzas à emporter, place Diderot à Montereau</h1>
+      <ul>
+        <li><b data-statut>Tous les jours, 11h – 22h45</b><span>11 B place Diderot</span></li>
+        <li><b data-delai>Prêt en 20 min environ</b><span>Vous choisissez l’heure de retrait</span></li>
+        <li><b>Paiement au comptoir</b><span>Titres-restaurant acceptés</span></li>
       </ul>
-    </div>
-  </section>
-
-  <!-- BARRE DES RAYONS -->
-  <section class="rayons" aria-label="Rayons de la carte">
-    <div class="wrap rayons-wrap">
-      <button class="fleche" type="button" data-defiler="-1" aria-label="Rayons précédents"><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
-      <div class="rayons-liste" data-rayons role="tablist" aria-label="Rayons"></div>
-      <button class="fleche" type="button" data-defiler="1" aria-label="Rayons suivants"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
-    </div>
-  </section>
-
-  <!-- COMMENT ÇA MARCHE -->
-  <section class="etapes" aria-labelledby="titre-etapes">
-    <div class="wrap">
-      <h2 class="etapes-titre" id="titre-etapes">Comment commander&nbsp;?</h2>
-      <p class="etapes-texte">Choisissez vos plats sur la carte et envoyez la commande sur WhatsApp. Il ne reste plus qu’à passer la chercher et payer au comptoir.</p>
-    </div>
-  </section>
-
-  <!-- OFFRES (cartes) -->
-  <section class="offres fond-creme" id="offres" aria-labelledby="titre-offres">
-    <div class="wrap">
-      <h2 class="sr" id="titre-offres">Nos offres</h2>
-      <div class="cartes-offres">
-        <article class="offre" data-ouvrir-plat="kebab" data-formule="menu">
-          <div class="offre-texte">
-            <h3>Menu<br>Kebab</h3>
-            <p>Le n° 1 de la maison,<br>frites et boisson</p>
-            <strong class="offre-prix" data-prix-de="kebab" data-formule-prix="menu">10,40 €</strong>
-          </div>
-          <img src="assets/img/plats/kebab-420.webp" srcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Menu sandwich kebab" width="420" height="223" loading="lazy" decoding="async">
-          <span class="sticker">N°1</span>
-          <button class="sr" type="button" data-plat="kebab">Commander le menu kebab</button>
-        </article>
-        <article class="offre offre-rouge" data-aller-rayon="desserts">
-          <div class="offre-texte">
-            <h3>Une petite<br>douceur ?</h3>
-            <p>Tiramisu ou<br>tarte au Daim</p>
-            <strong class="offre-prix" data-prix-de="tiramisu">3,90 €</strong>
-          </div>
-          <img src="assets/img/plats/tiramisu-420.webp" srcset="assets/img/plats/tiramisu-160.webp 160w, assets/img/plats/tiramisu-420.webp 420w, assets/img/plats/tiramisu-600.webp 600w, assets/img/plats/tiramisu-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Part de tiramisu" width="420" height="360" loading="lazy" decoding="async">
-          <button class="sr" type="button" data-aller-rayon="desserts">Voir les desserts</button>
-        </article>
-        <a class="offre" href="https://www.google.com/maps/search/?api=1&query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener">
-          <div class="offre-texte">
-            <h3>Nous<br>trouver</h3>
-            <p>11 B place Diderot<br>Montereau-Fault-Yonne</p>
-            <span class="offre-lien">Itinéraire</span>
-          </div>
-          <svg class="carte-illu" viewBox="0 0 140 120" role="img" aria-label="Plan avec repère">
-            <path d="M10 30 50 16l40 14 40-14v76l-40 14-40-14-40 14Z" fill="#ffd7a8"/>
-            <path d="M50 16v76l40 14V30Z" fill="#ffc27a"/>
-            <path d="M18 66c18-6 30 12 50 4s30-22 54-10" fill="none" stroke="#2aa6a0" stroke-width="7" stroke-linecap="round"/>
-            <path d="M30 40l16 8M88 52l20-8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-            <path d="M80 8a18 18 0 0 0-18 18c0 15 18 32 18 32s18-17 18-32A18 18 0 0 0 80 8Z" fill="#e3101b"/>
-            <circle cx="80" cy="26" r="6.5" fill="#fff"/>
-          </svg>
-        </a>
-        <article class="offre offre-large" data-aller-rayon="tacos">
-          <div class="offre-texte">
-            <h3>French tacos<br>L ou XL</h3>
-            <p>1 ou 2 viandes au choix</p>
-            <span class="offre-lien">Voir les tacos</span>
-          </div>
-          <div class="offre-rond"><img src="assets/img/plats/tacos-xl-420.webp" srcset="assets/img/plats/tacos-xl-160.webp 160w, assets/img/plats/tacos-xl-420.webp 420w, assets/img/plats/tacos-xl-600.webp 600w, assets/img/plats/tacos-xl-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="French tacos garni de viande" width="420" height="263" loading="lazy" decoding="async"></div>
-          <button class="sr" type="button" data-aller-rayon="tacos">Voir les tacos</button>
-        </article>
-        <a class="offre offre-large" href="https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA" target="_blank" rel="noopener">
-          <div class="offre-texte">
-            <h3>Livré<br>chez vous</h3>
-            <p>Toute la carte avec Uber Eats</p>
-            <span class="offre-lien">Voir sur Uber Eats</span>
-          </div>
-          <div class="offre-rond offre-rond-jaune"><img src="assets/img/plats/big-burger-420.webp" srcset="assets/img/plats/big-burger-160.webp 160w, assets/img/plats/big-burger-420.webp 420w, assets/img/plats/big-burger-600.webp 600w, assets/img/plats/big-burger-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Big burger" width="420" height="348" loading="lazy" decoding="async"></div>
-        </a>
-      </div>
     </div>
   </section>
 
   <!-- LA CARTE -->
   <section class="carte" id="carte" aria-labelledby="titre-carte">
-    <div class="wrap">
-      <div class="carte-tete">
-        <h2 class="titre-carte" id="titre-carte"><span class="script">Notre</span> carte</h2>
-        <p>63 plats préparés à la commande, place Diderot. Choisissez un rayon, touchez un plat pour le personnaliser, puis ajoutez-le au panier.</p>
-      </div>
-      <div class="reprise-zone" data-reprise hidden></div>
-      <div class="filtres" role="tablist" aria-label="Filtrer la carte" data-filtres></div>
-      <label class="recherche">
-        <span class="sr">Rechercher un plat</span>
+    <div class="wrap carte-tete">
+      <h2 class="use" id="titre-carte">La carte</h2>
+      <p>Touchez un plat pour choisir vos options. La commande part sur WhatsApp, vous venez la chercher et vous payez au comptoir.</p>
+      <form class="recherche" role="search" data-recherche-form>
+        <label class="sr" for="recherche">Rechercher un plat</label>
         <svg aria-hidden="true"><use href="#i-loupe"/></svg>
-        <input type="search" id="recherche" placeholder="Rechercher un plat…" autocomplete="off" data-recherche>
-      </label>
-      <div class="grille-plats" data-carte aria-live="polite"></div>
-      <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
-      <div class="voir-plus"><button class="btn" type="button" data-voir-plus hidden>Voir plus</button></div>
-      <p class="carte-pied">Prix TTC · Menu = le plat + frites + boisson · GPT : galette de pomme de terre · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
+        <input type="search" id="recherche" placeholder="Rechercher un plat" autocomplete="off" enterkeyhint="search" data-recherche>
+      </form>
+      <div class="reprise-zone" data-reprise hidden></div>
+    </div>
+    <nav class="barre-rayons" aria-label="Rayons de la carte"><div class="wrap"><div class="rayons" data-rayons></div></div></nav>
+    <div class="resultats" data-resultats aria-live="polite" hidden>
+      <div class="wrap">
+        <div class="resultats-tete"><h3 data-resultats-titre></h3><button class="lien" type="button" data-toute-la-carte>Revoir toute la carte</button></div>
+        <div class="lignes-plats lignes-2" data-resultats-liste></div>
+      </div>
+    </div>
+    <div class="planches" data-carte></div>
+    <p class="wrap carte-pied">Prix TTC. Un menu, c’est le plat avec des frites et une boisson. GPT : galette de pomme de terre. La liste des allergènes est disponible au comptoir. Photos d’illustration.</p>
+  </section>
+
+  <!-- AVIS -->
+  <section class="avis" id="avis" aria-labelledby="titre-avis">
+    <div class="wrap avis-wrap">
+      <div class="avis-note">
+        <h2 class="use" id="titre-avis">Les préférés des clients</h2>
+        <p class="avis-chiffre"><b class="use">4,2</b><span>sur 5, note moyenne sur Uber Eats avec plus de 190 avis</span></p>
+        <a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google">Vous êtes déjà venu ? Donnez votre avis sur Google</a>
+      </div>
+      <ol class="palmares" data-palmares></ol>
     </div>
   </section>
 
-  <!-- BANDEAU JAUNE -->
-  <section class="bandeau-jaune" aria-labelledby="titre-whatsapp">
-    <div class="bj-deco" aria-hidden="true"><i></i><i></i></div>
-    <div class="wrap bj-wrap">
-      <div class="bj-texte">
-        <h2 id="titre-whatsapp">Commandez en 2 minutes,<br>sans appli ni compte</h2>
-        <p>Composez votre commande sur le site, elle part toute prête sur WhatsApp. Vous choisissez l’heure et vous payez au comptoir.</p>
-        <div class="bj-boutons">
-          <a class="btn btn-noir" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg><span><small>À emporter, payé au comptoir</small>Commander</span></a>
-          <a class="lien-sobre" href="https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA" target="_blank" rel="noopener">Plutôt en livraison ? Uber Eats</a>
+  <!-- ADRESSE ET HORAIRES -->
+  <section class="lieu" id="infos" aria-labelledby="titre-infos">
+    <img class="lieu-photo" src="assets/img/broche-900.webp" srcset="assets/img/broche-900.webp 900w, assets/img/broche-1600.webp 1600w" sizes="(min-width: 900px) 56vw, 100vw" alt="Broche de viande kebab en cuisson" width="900" height="1350" loading="lazy" decoding="async">
+    <div class="wrap lieu-wrap">
+      <div class="lieu-texte">
+        <p class="main lieu-main">On vous attend</p>
+        <h2 class="use" id="titre-infos">Place Diderot</h2>
+        <address>11 B place Diderot, <span>77130 Montereau-Fault-Yonne</span></address>
+        <div class="horaires" data-horaires></div>
+        <div class="lieu-boutons">
+          <a class="btn btn-jaune" href="https://www.google.com/maps/search/?api=1&amp;query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg>Itinéraire</a>
+          <a class="btn btn-contour" href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg>06 73 82 78 21</a>
         </div>
+        <p class="lieu-plus">Vous préférez être livré ? Toute la carte est aussi sur <a href="https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA" target="_blank" rel="noopener">Uber Eats</a>.</p>
+        <p class="lieu-plus">Titres-restaurant acceptés : <span data-titres></span>.</p>
       </div>
     </div>
   </section>
 
-  <!-- AVIS + INFOS -->
-  <section class="duo fond-creme" aria-label="Avis et horaires">
-    <div class="wrap duo-grille">
-      <div class="duo-col" id="avis">
-        <h2 class="duo-titre">Les préférés des clients</h2>
-        <div class="note-globale">
-          <strong>4,2</strong>
-          <div><span class="etoiles" aria-hidden="true"><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg class="pale"><use href="#i-etoile"/></svg></span>
-          <small>Note moyenne sur Uber Eats, plus de 190 avis</small></div>
-        </div>
-        <ul class="favoris-clients" data-palmares></ul>
-        <a class="lien-avis" href="https://www.google.com/maps/search/?api=1&amp;query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google"><svg aria-hidden="true"><use href="#i-etoile"/></svg>Vous êtes déjà venu ? Donnez votre avis sur Google</a>
-      </div>
-      <div class="duo-col" id="infos">
-        <h2 class="duo-titre">Adresse et horaires</h2>
-        <div class="infos-carte">
-          <img src="assets/img/broche-900.webp" srcset="assets/img/broche-900.webp 900w, assets/img/broche-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" alt="Broche de viande kebab en cuisson" width="900" height="1350" loading="lazy" decoding="async">
-          <div class="infos-contenu">
-            <address>11 B place Diderot<small>77130 Montereau-Fault-Yonne</small></address>
-            <table class="horaires" data-horaires><caption class="sr">Horaires d’ouverture</caption><tbody></tbody></table>
-            <div class="infos-boutons">
-              <a class="btn btn-contour" href="https://www.google.com/maps/search/?api=1&query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg>Itinéraire</a>
-              <a class="btn btn-contour" href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
-            </div>
-          </div>
-        </div>
-        <div class="titres"><svg aria-hidden="true"><use href="#i-ticket"/></svg><span>Titres-restaurant acceptés : <b data-titres></b></span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- QUESTIONS FRÉQUENTES -->
+  <!-- QUESTIONS FRÉQUENTES (même texte que les données Google en haut de page) -->
   <section class="faq" id="faq" aria-labelledby="titre-faq">
     <div class="wrap faq-wrap">
-      <div class="faq-tete">
-        <h2 id="titre-faq">Questions fréquentes</h2>
+      <div>
+        <h2 class="use" id="titre-faq">Vos questions</h2>
         <p>Une autre question ? Appelez-nous au <a href="tel:+33673827821">06 73 82 78 21</a>.</p>
       </div>
       <div class="faq-liste">
@@ -326,56 +227,35 @@
 
 </main>
 
-<!-- PIED DE PAGE -->
+<div class="frise" aria-hidden="true"></div>
 <footer class="pied">
-  <div class="pied-rouge">
-    <div class="wrap pied-rouge-wrap">
-      <div class="pied-accroche">
-        <span class="logo"><span class="logo-nom"><span class="logo-le">Le</span> <span class="logo-mot">Touareg</span></span></span>
-        <p>Une petite faim ? Commandez maintenant, c’est prêt à emporter place Diderot.</p>
-      </div>
-      <a class="btn btn-blanc" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg>Commander</a>
+  <div class="wrap pied-wrap">
+    <div class="pied-nom">
+      <span class="logo"><span class="logo-le main">Le</span> <span class="logo-mot use">Touareg</span></span>
+      <p>11 B place Diderot<br>77130 Montereau-Fault-Yonne</p>
+      <p><a href="tel:+33673827821">06 73 82 78 21</a><br><a href="#" data-email="jamel.tp|hotmail.com">Écrire au restaurant</a></p>
+    </div>
+    <div class="pied-carte"><h2>La carte</h2><ul data-pied-carte></ul></div>
+    <div>
+      <h2>Infos</h2>
+      <ul>
+        <li><a href="https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA" target="_blank" rel="noopener">Livraison avec Uber Eats</a></li>
+        <li><a href="mentions-legales.html">Mentions légales</a></li>
+        <li><a href="politique-de-confidentialite.html">Confidentialité (RGPD)</a></li>
+        <li><a href="cgu.html">Conditions d’utilisation</a></li>
+        <li><a href="#" data-gerer-cookies>Gérer les cookies</a></li>
+      </ul>
     </div>
   </div>
-  <div class="pied-noir">
-    <div class="wrap">
-      <div class="pied-cols">
-        <div>
-          <h2 class="pied-titre">Nous trouver</h2>
-          <ul class="pied-contact">
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Le+Touareg+11+B+place+Diderot+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>11 B place Diderot<br>77130 Montereau-Fault-Yonne</span></a></li>
-            <li><a href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>06 73 82 78 21</span></a></li>
-            <li><span><svg aria-hidden="true"><use href="#i-horloge"/></svg><span>Tous les jours, 11h – 22h45</span></span></li>
-            <li><a href="#" data-email="jamel.tp|hotmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg>Écrire au restaurant</a></li>
-          </ul>
-        </div>
-        <div class="pied-col-carte"><h2 class="pied-titre">La carte</h2><ul data-pied-carte></ul></div>
-        <div>
-          <h2 class="pied-titre">Infos</h2>
-          <ul>
-            <li><a href="https://www.ubereats.com/fr/store/le-touareg/Fxfsm_SqW_-STqValFyyPA" target="_blank" rel="noopener">Livraison avec Uber Eats</a></li>
-            <li><a href="mentions-legales.html">Mentions légales</a></li>
-            <li><a href="politique-de-confidentialite.html">Confidentialité (RGPD)</a></li>
-            <li><a href="cgu.html">Conditions d’utilisation</a></li>
-            <li><a href="#" data-gerer-cookies>Gérer les cookies</a></li>
-          </ul>
-        </div>
-      </div>
-      <p class="pied-copy">© <span data-annee>2026</span> Le Touareg · SARL L’Atlas · Prix TTC · Site réalisé par <a href="https://www.convertweb.fr/">ConvertWEB</a></p>
-    </div>
-  </div>
+  <p class="wrap pied-copy">© <span data-annee>2026</span> Le Touareg, SARL L’Atlas. Prix TTC. Site réalisé par <a href="https://www.convertweb.fr/">ConvertWEB</a></p>
 </footer>
 
-<!-- Barre de navigation basse (mobile et tablette) -->
-<nav class="nav-basse" aria-label="Navigation rapide">
-  <a href="#haut" data-nav-basse="haut"><svg aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></a>
-  <a href="#carte" data-nav-basse="carte"><svg aria-hidden="true"><use href="#i-liste"/></svg><span>Carte</span></a>
-  <button class="nav-panier" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
-    <span class="nav-panier-rond"><svg aria-hidden="true"><use href="#i-sac"/></svg><span class="compteur" data-compteur>0</span></span>
-    <span class="prix" data-total-nav>Panier</span>
-  </button>
-  <a href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>Appeler</span></a>
-  <a href="#infos" data-nav-basse="infos"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>Infos</span></a>
+<!-- Barre de commande : toujours sous le pouce sur téléphone, seulement quand il y a une commande sur ordinateur -->
+<nav class="barre" aria-label="Commander" data-barre>
+  <a class="barre-petit" href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
+  <a class="barre-petit" href="#infos"><svg aria-hidden="true"><use href="#i-lieu"/></svg>Adresse</a>
+  <a class="btn btn-rouge barre-carte" href="#carte">Voir la carte</a>
+  <button class="btn btn-rouge barre-panier" type="button" data-ouvrir-panier><span>Ma commande<small data-nb-articles></small></span><b class="prix" data-total></b></button>
 </nav>
 
 <!-- Fiche produit -->
@@ -387,8 +267,8 @@
 <dialog class="panier" id="panier" aria-labelledby="panier-titre">
   <div class="panier-boite">
     <div class="panier-tete">
-      <h2 id="panier-titre">Mon panier</h2>
-      <button class="rond rond-gris" type="button" data-fermer-panier aria-label="Fermer le panier"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
+      <h2 class="use" id="panier-titre">Ma commande</h2>
+      <button class="rond" type="button" data-fermer-panier aria-label="Fermer ma commande"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
     </div>
     <div class="panier-corps" data-panier-corps></div>
     <div class="panier-pied" data-panier-pied></div>
@@ -397,8 +277,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261221a"></script>
-<script src="js/site.js?v=20261221a"></script>
-<script src="js/consentement.js?v=20261221a" defer></script>
+<script src="js/donnees.js?v=20261222a"></script>
+<script src="js/site.js?v=20261222a"></script>
+<script src="js/consentement.js?v=20261222a" defer></script>
 </body>
 </html>
