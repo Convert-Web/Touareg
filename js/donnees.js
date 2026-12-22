@@ -163,28 +163,14 @@ window.TOUAREG = {
     { id: 'lipton', cat: 'boissons', nom: 'Lipton Ice Tea', desc: '', prix: 1.95, avis: [85, 7] },
   ],
 
-  /* Affiche du haut de page : le mot géant, le plat, sa formule. Un onglet par plat. */
+  /* Grand bandeau rouge du haut (diaporama) */
   diaporama: [
-    { id: 'kebab',             formule: 'menu', mot: 'KEBAB',  surtitre: 'le n° 1 de la maison', titre: 'Menu Sandwich Kebab', texte: 'Viande kebab, salade, tomates et oignons. Servi avec frites et boisson.' },
-    { id: 'tacos-xl',          formule: 'menu', mot: 'TACOS',  surtitre: 'pour les grosses faims', titre: 'Menu Tacos XL',     texte: '2 viandes au choix. Servi avec frites et boisson.' },
-    { id: 'double-big-burger', formule: 'seul', mot: 'BURGER', surtitre: '2 steaks de 180 g',     titre: 'Double Big Burger',   texte: '2 steaks de 180 g, 2 fromages, salade et tomates. Existe aussi en menu.' },
-    { id: 'pizza-3-viandes',   formule: 'seul', mot: 'PIZZA',  surtitre: 'taille sénior',         titre: 'Pizza 3 Viandes',     texte: 'Base et 3 viandes au choix. Recommandée par 100 % des clients Uber Eats qui l’ont notée.' },
+    { id: 'kebab',             formule: 'menu', surtitre: 'Le n° 1 de la maison', titre: 'Menu Sandwich Kebab', accent: 'Kebab', texte: 'Viande kebab, salade, tomates et oignons. Servi avec frites et boisson.' },
+    { id: 'tacos-xl',          formule: 'menu', surtitre: 'French tacos',          titre: 'Menu Tacos XL',       accent: 'Tacos XL', texte: '2 viandes au choix. Servi avec frites et boisson, pour les grosses faims.' },
+    { id: 'double-big-burger', formule: 'seul', surtitre: '2 steaks de 180 g',     titre: 'Double Big Burger',   accent: 'Burger', texte: '2 steaks de 180 g, 2 fromages, salade et tomates. À prendre seul ou en menu.' },
+    { id: 'pizza-3-viandes',   formule: 'seul', surtitre: '100 % recommandée',     titre: 'Pizza 3 Viandes',     accent: '3 Viandes', texte: 'Taille sénior, base et 3 viandes au choix. Recommandée par 100 % des clients Uber Eats qui l’ont notée.' },
   ],
 
-  /* Mise en page de la carte : chaque « planche » est une grande bande de couleur.
-     ton     : 'blanc' · 'gris' · 'jaune' · 'rouge' · 'noir'
-     rayons  : les catégories posées dessus
-     forme   : 'liste' (lignes + une grande photo) · 'duo' (deux plats en très grand) · 'grille' (photos)
-     vedette : le plat montré en grand                                                              */
-  planches: [
-    { ton: 'blanc', rayons: ['sandwichs'], forme: 'liste', vedette: 'touareg' },
-    { ton: 'jaune', rayons: ['tacos'], forme: 'duo' },
-    { ton: 'blanc', rayons: ['burgers'], forme: 'liste', vedette: 'double-big-plus' },
-    { ton: 'rouge', rayons: ['pizzas'], forme: 'grille', vedette: 'pizza-3-viandes' },
-    { ton: 'blanc', rayons: ['pizza-turque', 'assiettes'], forme: 'grille' },
-    { ton: 'gris',  rayons: ['paninis', 'croques'], forme: 'grille' },
-    { ton: 'noir',  rayons: ['tex-mex'], forme: 'grille' },
-    { ton: 'blanc', rayons: ['salades', 'buckets'], forme: 'grille' },
-    { ton: 'rouge', rayons: ['desserts', 'boissons'], forme: 'grille' },
-  ],
+  /* Plats mis en avant en haut de page (dans cet ordre) */
+  incontournables: ['kebab', 'tacos-xl', 'pizza-3-viandes', 'big-burger', 'americain', 'pizza-turque'],
 };
