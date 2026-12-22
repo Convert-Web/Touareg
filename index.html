@@ -37,7 +37,7 @@
 <link rel="preload" href="assets/fonts/kaushan-script-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/plats/kebab-420.webp" imagesrcset="assets/img/plats/kebab-160.webp 160w, assets/img/plats/kebab-420.webp 420w, assets/img/plats/kebab-600.webp 600w, assets/img/plats/kebab-840.webp 840w" imagesizes="(min-width: 900px) 640px, 92vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261222b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261222a">
 
 <script type="application/ld+json">
 {
@@ -74,11 +74,11 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type": "Question", "name": "Comment commander sur le site ?", "acceptedAnswer": {"@type": "Answer", "text": "Touchez un plat et répondez aux questions. Quand vous avez fini, touchez « Voir ma commande », puis donnez votre prénom et l’heure. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Vous n’avez ni compte à créer ni application à installer."}},
+    {"@type": "Question", "name": "Comment commander sur le site ?", "acceptedAnswer": {"@type": "Answer", "text": "Choisissez vos plats sur la carte, ouvrez le panier, indiquez votre prénom et l’heure de retrait. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Vous n’avez ni compte à créer ni application à installer."}},
     {"@type": "Question", "name": "Vous livrez ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, avec Uber Eats. Sur ce site, les commandes sont à emporter : vous venez les chercher au 11 B place Diderot à Montereau-Fault-Yonne."}},
     {"@type": "Question", "name": "Comment payer ?", "acceptedAnswer": {"@type": "Answer", "text": "Vous payez au comptoir en récupérant votre commande. Les titres-restaurant sont acceptés : UpDéjeuner, Bimpli, Pluxee, Swile et Ticket Restaurant®."}},
     {"@type": "Question", "name": "Quels sont vos horaires ?", "acceptedAnswer": {"@type": "Answer", "text": "Tous les jours, de 11h à 22h45, midi et soir sans interruption."}},
-    {"@type": "Question", "name": "Je peux commander à l’avance ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Dans votre commande, touchez « Plus tard » et choisissez l’heure. Si nous sommes fermés, vous choisissez une heure pour la prochaine ouverture."}},
+    {"@type": "Question", "name": "Je peux commander à l’avance ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Dans le panier, choisissez l’heure de retrait qui vous arrange, même pour plus tard dans la journée ou le lendemain si nous sommes fermés."}},
     {"@type": "Question", "name": "C’est quoi un menu ?", "acceptedAnswer": {"@type": "Answer", "text": "Le plat avec des frites et une boisson au choix : Coca-Cola, Pepsi ou Lipton Ice Tea. Sandwichs, tacos, burgers, pizzas turques, paninis et croques existent en menu."}}
   ]
 }
@@ -98,8 +98,7 @@
   <symbol id="i-lieu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-  <symbol id="i-retour" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-envoi" viewBox="0 0 24 24"><path fill="currentColor" d="M3 4.2v6.1l11 1.7-11 1.7v6.1L22 12Z"/></symbol>
+  <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.3 0 5.5 3.1 4.2 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></g></symbol>
 </svg>
 
@@ -113,8 +112,8 @@
       <a href="tel:+33673827821">06 73 82 78 21</a>
     </nav>
     <span class="statut" data-statut>Horaires</span>
-    <button class="entete-panier" type="button" data-ouvrir-panier>
-      <svg aria-hidden="true"><use href="#i-sac"/></svg>Ma commande <span class="compteur zero" data-compteur>0</span>
+    <button class="entete-panier" type="button" data-ouvrir-panier aria-label="Ouvrir ma commande">
+      <svg aria-hidden="true"><use href="#i-sac"/></svg><span class="compteur zero" data-compteur>0</span>
     </button>
   </div>
 </header>
@@ -142,15 +141,15 @@
   </section>
   <div class="frise" aria-hidden="true"></div>
 
-  <!-- COMMENT ÇA MARCHE -->
-  <section class="bref" aria-label="Comment commander">
+  <!-- EN BREF -->
+  <section class="bref" aria-label="En bref">
     <div class="wrap bref-wrap">
       <h1>Kebab, tacos, burgers et pizzas à emporter, place Diderot à Montereau</h1>
-      <ol>
-        <li><span class="main" aria-hidden="true">1</span><b>Touchez un plat</b></li>
-        <li><span class="main" aria-hidden="true">2</span><b>Envoyez la commande sur WhatsApp</b></li>
-        <li><span class="main" aria-hidden="true">3</span><b>Venez la chercher et payez sur place</b> <small data-delai>Prêt en 20 min environ</small></li>
-      </ol>
+      <ul>
+        <li><b data-statut>Tous les jours, 11h – 22h45</b><span>11 B place Diderot</span></li>
+        <li><b data-delai>Prêt en 20 min environ</b><span>Vous choisissez l’heure de retrait</span></li>
+        <li><b>Paiement au comptoir</b><span>Titres-restaurant acceptés</span></li>
+      </ul>
     </div>
   </section>
 
@@ -158,14 +157,13 @@
   <section class="carte" id="carte" aria-labelledby="titre-carte">
     <div class="wrap carte-tete">
       <h2 class="use" id="titre-carte">La carte</h2>
-      <p class="main">Touchez ce qui vous fait envie</p>
-      <div class="reprise-zone" data-reprise hidden></div>
-      <div class="cases" data-cases></div>
+      <p>Touchez un plat pour choisir vos options. La commande part sur WhatsApp, vous venez la chercher et vous payez au comptoir.</p>
       <form class="recherche" role="search" data-recherche-form>
-        <label class="sr" for="recherche">Chercher un plat</label>
+        <label class="sr" for="recherche">Rechercher un plat</label>
         <svg aria-hidden="true"><use href="#i-loupe"/></svg>
-        <input type="search" id="recherche" placeholder="Chercher un plat" autocomplete="off" enterkeyhint="search" data-recherche>
+        <input type="search" id="recherche" placeholder="Rechercher un plat" autocomplete="off" enterkeyhint="search" data-recherche>
       </form>
+      <div class="reprise-zone" data-reprise hidden></div>
     </div>
     <nav class="barre-rayons" aria-label="Rayons de la carte"><div class="wrap"><div class="rayons" data-rayons></div></div></nav>
     <div class="resultats" data-resultats aria-live="polite" hidden>
@@ -175,7 +173,7 @@
       </div>
     </div>
     <div class="planches" data-carte></div>
-    <p class="wrap carte-pied">Prix TTC. Un menu, c’est le plat avec des frites et une boisson. La liste des allergènes est disponible au comptoir. Photos d’illustration.</p>
+    <p class="wrap carte-pied">Prix TTC. Un menu, c’est le plat avec des frites et une boisson. GPT : galette de pomme de terre. La liste des allergènes est disponible au comptoir. Photos d’illustration.</p>
   </section>
 
   <!-- AVIS -->
@@ -217,11 +215,11 @@
         <p>Une autre question ? Appelez-nous au <a href="tel:+33673827821">06 73 82 78 21</a>.</p>
       </div>
       <div class="faq-liste">
-        <details><summary>Comment commander sur le site ?</summary><p>Touchez un plat et répondez aux questions. Quand vous avez fini, touchez « Voir ma commande », puis donnez votre prénom et l’heure. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Vous n’avez ni compte à créer ni application à installer.</p></details>
+        <details><summary>Comment commander sur le site ?</summary><p>Choisissez vos plats sur la carte, ouvrez le panier, indiquez votre prénom et l’heure de retrait. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Vous n’avez ni compte à créer ni application à installer.</p></details>
         <details><summary>Vous livrez ?</summary><p>Oui, avec Uber Eats. Sur ce site, les commandes sont à emporter : vous venez les chercher au 11 B place Diderot à Montereau-Fault-Yonne.</p></details>
         <details><summary>Comment payer ?</summary><p>Vous payez au comptoir en récupérant votre commande. Les titres-restaurant sont acceptés : UpDéjeuner, Bimpli, Pluxee, Swile et Ticket Restaurant®.</p></details>
         <details><summary>Quels sont vos horaires ?</summary><p>Tous les jours, de 11h à 22h45, midi et soir sans interruption.</p></details>
-        <details><summary>Je peux commander à l’avance ?</summary><p>Oui. Dans votre commande, touchez « Plus tard » et choisissez l’heure. Si nous sommes fermés, vous choisissez une heure pour la prochaine ouverture.</p></details>
+        <details><summary>Je peux commander à l’avance ?</summary><p>Oui. Dans le panier, choisissez l’heure de retrait qui vous arrange, même pour plus tard dans la journée ou le lendemain si nous sommes fermés.</p></details>
         <details><summary>C’est quoi un menu ?</summary><p>Le plat avec des frites et une boisson au choix : Coca-Cola, Pepsi ou Lipton Ice Tea. Sandwichs, tacos, burgers, pizzas turques, paninis et croques existent en menu.</p></details>
       </div>
     </div>
@@ -256,8 +254,8 @@
 <nav class="barre" aria-label="Commander" data-barre>
   <a class="barre-petit" href="tel:+33673827821"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
   <a class="barre-petit" href="#infos"><svg aria-hidden="true"><use href="#i-lieu"/></svg>Adresse</a>
-  <a class="btn btn-rouge barre-carte" href="#carte" data-toute-la-carte>Voir tous les plats</a>
-  <button class="btn btn-rouge barre-panier" type="button" data-ouvrir-panier><span>Voir ma commande<small data-nb-articles></small></span><b class="prix" data-total></b></button>
+  <a class="btn btn-rouge barre-carte" href="#carte">Voir la carte</a>
+  <button class="btn btn-rouge barre-panier" type="button" data-ouvrir-panier><span>Ma commande<small data-nb-articles></small></span><b class="prix" data-total></b></button>
 </nav>
 
 <!-- Fiche produit -->
@@ -269,8 +267,7 @@
 <dialog class="panier" id="panier" aria-labelledby="panier-titre">
   <div class="panier-boite">
     <div class="panier-tete">
-      <button class="rond" type="button" data-panier-retour aria-label="Retour aux plats de ma commande" hidden><svg aria-hidden="true"><use href="#i-retour"/></svg></button>
-      <h2 class="use" id="panier-titre" tabindex="-1">Ma commande</h2>
+      <h2 class="use" id="panier-titre">Ma commande</h2>
       <button class="rond" type="button" data-fermer-panier aria-label="Fermer ma commande"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
     </div>
     <div class="panier-corps" data-panier-corps></div>
@@ -280,8 +277,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261222b"></script>
-<script src="js/site.js?v=20261222b"></script>
-<script src="js/consentement.js?v=20261222b" defer></script>
+<script src="js/donnees.js?v=20261222a"></script>
+<script src="js/site.js?v=20261222a"></script>
+<script src="js/consentement.js?v=20261222a" defer></script>
 </body>
 </html>

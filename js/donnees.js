@@ -48,29 +48,27 @@ window.TOUAREG = {
   /* Viandes proposées en boutons (menu Uber Eats du restaurant, déc. 2026). Un plat les utilise avec listeViandes: 'tacos' */
   listesViandes: { tacos: ['Viande hachée', 'Chicken', 'Steak haché', 'Tenders', 'Nuggets', 'Cordon bleu', 'Merguez'] },
 
-  /* ---------- Catégories (ordre d'affichage) ----------
-     photo : la photo à toucher pour aller au rayon      ton : couleur de sa case
-     seul  : suite de « Non, … » quand on demande si le client veut le menu            */
+  /* ---------- Catégories (ordre d'affichage) ---------- */
   categories: [
-    { id: 'sandwichs',   nom: 'Sandwichs',     ton: 'rouge', photo: 'p:kebab',              accroche: 'Le n° 1 de la maison.', menu: true, seul: 'juste le sandwich' },
-    { id: 'tacos',       nom: 'Tacos',         ton: 'jaune', photo: 'p:tacos-xl',           accroche: 'Le L, une viande. Le XL, deux.', menu: true, seul: 'juste le tacos' },
-    { id: 'burgers',     nom: 'Burgers',       ton: 'jaune', photo: 'p:double-big-burger',  accroche: 'Du cheese à 3,90 € au double steak de 180 g.', menu: true, seul: 'juste le burger' },
-    { id: 'pizzas',      nom: 'Pizzas',        ton: 'rouge', photo: 'p:pizza-3-viandes',    accroche: 'Taille sénior, tomate ou crème fraîche.' },
-    { id: 'pizza-turque',nom: 'Pizza turque',  ton: 'gris',  photo: 'p:pizza-turque',       accroche: 'Pâte fine, garniture et épices traditionnelles.', menu: true, seul: 'juste la pizza' },
-    { id: 'assiettes',   nom: 'Assiettes',     ton: 'gris',  photo: 'p:assiette-classique', accroche: 'Pour les grosses faims : jusqu’à 4 viandes au choix.' },
-    { id: 'paninis',     nom: 'Paninis',       ton: 'gris',  photo: 'p:panini-viande',      accroche: 'Pressés et servis bien chauds.', menu: true, seul: 'juste le panini' },
-    { id: 'croques',     nom: 'Croques',       ton: 'gris',  photo: 'p:croque-monsieur',    accroche: 'Le classique jambon-fromage.', menu: true, seul: 'juste le croque' },
-    { id: 'tex-mex',     nom: 'Tex-Mex',       ton: 'noir',  photo: 'p:tenders',            accroche: 'À grignoter, par 3.' },
-    { id: 'salades',     nom: 'Salades',       ton: 'gris',  photo: 'p:salade-cesar',       accroche: 'Fraîches et complètes.' },
-    { id: 'buckets',     nom: 'Buckets',       ton: 'gris',  photo: 'p:bucket-frites',      accroche: 'Un seau à partager.' },
-    { id: 'desserts',    nom: 'Desserts',      ton: 'rouge', photo: 'p:tiramisu',           accroche: 'Pour finir en douceur.' },
-    { id: 'boissons',    nom: 'Boissons',      ton: 'rouge', photo: 'p:coca',               accroche: 'Bien fraîches.' },
+    { id: 'sandwichs',   nom: 'Sandwichs',     photo: 'p:kebab',   accroche: 'Le n° 1 de la maison. Tous existent en menu.', menu: true, note: 'GPT : galette de pomme de terre.' },
+    { id: 'tacos',       nom: 'Tacos',         photo: 'p:tacos-l', accroche: 'Le French tacos, en L ou en XL.', menu: true },
+    { id: 'burgers',     nom: 'Burgers',       photo: 'p:big-burger', accroche: 'Du cheese à 3,90 € au double steak de 180 g.', menu: true },
+    { id: 'pizzas',      nom: 'Pizzas',        photo: 'p:pizza-3-viandes',     accroche: 'Taille sénior, base au choix.' },
+    { id: 'pizza-turque',nom: 'Pizza turque',  photo: 'p:pizza-turque',      accroche: 'Pâte fine, garniture et épices traditionnelles.', menu: true },
+    { id: 'assiettes',   nom: 'Assiettes',     photo: 'p:assiette-classique',  accroche: 'Pour les grosses faims : jusqu’à 4 viandes au choix.' },
+    { id: 'paninis',     nom: 'Paninis',       photo: 'p:panini-viande',    accroche: 'Pressés et servis bien chauds.', menu: true },
+    { id: 'croques',     nom: 'Croques',       photo: 'p:croque-monsieur',    accroche: 'Le classique jambon-fromage.', menu: true },
+    { id: 'tex-mex',     nom: 'Tex-Mex',       photo: 'p:tenders',    accroche: 'À grignoter ou à ajouter à votre menu. 3 pièces.' },
+    { id: 'salades',     nom: 'Salades',       photo: 'p:salade-cesar',    accroche: 'Fraîches et complètes.' },
+    { id: 'buckets',     nom: 'Buckets',       photo: 'p:bucket-frites',    accroche: 'Format seau, à partager.' },
+    { id: 'desserts',    nom: 'Desserts',      photo: 'p:tiramisu',   accroche: 'Pour finir en douceur.' },
+    { id: 'boissons',    nom: 'Boissons',      photo: 'p:coca',   accroche: 'Bien fraîches.' },
   ],
 
   /* ---------- Produits ----------
      prix   : prix seul           menu : prix en menu (+ frites + boisson)
-     choix  : nombre de viandes au choix (le site pose la question)
-     base   : true = le site demande « sauce tomate ou crème fraîche ? »
+     choix  : nombre de viandes au choix (ouvre un champ « viande(s) »)
+     base   : pizza à base au choix
      tags   : 'n1' (n° 1 des ventes) · 'populaire' · 'vege' · 'maison'
      avis   : % de clients qui recommandent sur Uber Eats [pourcentage, nombre d'avis]
      photo  : photo dédiée (sinon celle de la catégorie)                                  */
@@ -88,8 +86,8 @@ window.TOUAREG = {
     { id: 'shempa',       cat: 'sandwichs', nom: 'Sandwich Shempa',         desc: 'Chicken, crème fraîche, fromage râpé et champignons.', prix: 7.80, menu: 10.40 },
     { id: 'kefta',        cat: 'sandwichs', nom: 'Sandwich Kefta',          desc: '2 steaks, viande hachée et fromage.', prix: 7.80, menu: 10.40 },
     { id: 'agneau',       cat: 'sandwichs', nom: 'Sandwich Brochette d’agneau', desc: 'Brochette d’agneau et fromage.', prix: 7.80, menu: 10.40 },
-    { id: 'forma',        cat: 'sandwichs', nom: 'Sandwich Forma',          desc: 'Viande au choix, crème fraîche, fromage râpé, lardons, œuf et galette de pomme de terre.', prix: 9.10, menu: 11.05, choix: 1 },
-    { id: 'zinger-rolo',  cat: 'sandwichs', nom: 'Sandwich Zinger Rolo',    desc: 'Pita, poulet pané croustillant, bacon de dinde, steak de 45 g, galette de pomme de terre et fromage.', prix: 9.10, menu: 11.05 },
+    { id: 'forma',        cat: 'sandwichs', nom: 'Sandwich Forma',          desc: 'Viande au choix, crème fraîche, fromage râpé, lardons, œuf et GPT.', prix: 9.10, menu: 11.05, choix: 1 },
+    { id: 'zinger-rolo',  cat: 'sandwichs', nom: 'Sandwich Zinger Rolo',    desc: 'Pita, poulet pané croustillant, bacon de dinde, steak de 45 g, 1 GPT et fromage.', prix: 9.10, menu: 11.05 },
     { id: 'special',      cat: 'sandwichs', nom: 'Sandwich Spécial',        desc: 'Pita, viande marinée au choix, oignons frits, borcha et cordon bleu.', prix: 9.10, menu: 11.05, choix: 1 },
 
     // Tacos
@@ -99,7 +97,7 @@ window.TOUAREG = {
     // Burgers
     { id: 'big-burger',        cat: 'burgers', nom: 'Big Burger',             desc: '1 steak de 180 g, 2 fromages, salade et tomates.', prix: 7.80,  menu: 10.40, tags: ['populaire'], avis: [80, 5] },
     { id: 'double-big-burger', cat: 'burgers', nom: 'Double Big Burger',      desc: '2 steaks de 180 g, 2 fromages, salade et tomates.', prix: 10.40, menu: 13.00, avis: [100, 3], photo: 'burger-dark' },
-    { id: 'double-big-plus',   cat: 'burgers', nom: 'Double Big Burger Plus', desc: '2 steaks de 180 g, galette de pomme de terre, œuf et 2 fromages.', prix: 13.00, menu: 15.60 },
+    { id: 'double-big-plus',   cat: 'burgers', nom: 'Double Big Burger Plus', desc: '2 steaks de 180 g, GPT, œuf et 2 fromages.', prix: 13.00, menu: 15.60 },
     { id: 'burger-maison',     cat: 'burgers', nom: 'Burger Maison',          desc: 'Steak de viande hachée 100 g, fromage, raclette, salade, tomates et oignons.', prix: 7.15, menu: 9.10, tags: ['maison'], photo: 'burger-2' },
     { id: 'cheese',            cat: 'burgers', nom: 'Cheeseburger',           desc: '1 steak et fromage.', prix: 3.90, menu: 7.15, tags: ['populaire'], photo: 'cheese' },
     { id: 'double-cheese',     cat: 'burgers', nom: 'Double Cheeseburger',    desc: '2 steaks et 2 fromages.', prix: 5.20, menu: 8.45, photo: 'cheese' },
@@ -109,17 +107,17 @@ window.TOUAREG = {
     { id: 'burger-vege',       cat: 'burgers', nom: 'Burger Végétarien',      desc: 'Steak de pommes de terre, œuf et fromage.', prix: 5.20, menu: 7.80, tags: ['vege'] },
 
     // Pizzas (taille sénior)
-    { id: 'pizza-3-viandes', cat: 'pizzas', nom: 'Pizza 3 Viandes',   desc: '3 viandes au choix et fromage.', prix: 9.75, base: true, choix: 3, tags: ['populaire'], avis: [100, 10] },
-    { id: 'pizza-touareg',   cat: 'pizzas', nom: 'Pizza Touareg',     desc: 'Fromage, poulet, sauce fromagère et pommes de terre.', prix: 9.75, base: true, tags: ['maison'], avis: [100, 3], photo: 'pizza-2' },
-    { id: 'margherita',      cat: 'pizzas', nom: 'Pizza Margherita',  desc: 'Fromage et oignons.', prix: 9.75, base: true, tags: ['populaire', 'vege'], photo: 'margherita' },
-    { id: 'combine',         cat: 'pizzas', nom: 'Pizza Combiné',     desc: 'Fromage, viande hachée, champignons et œuf.', prix: 9.75, base: true, avis: [100, 4], photo: 'pizza-2' },
-    { id: 'orientale',       cat: 'pizzas', nom: 'Pizza Orientale',   desc: 'Fromage, oignons, olives, merguez et œuf.', prix: 9.75, base: true },
-    { id: 'saisons',         cat: 'pizzas', nom: 'Pizza Saisons',     desc: 'Fromage, jambon de dinde, olives, poivrons et champignons.', prix: 9.75, base: true, photo: 'pizza-2' },
-    { id: 'chevre-miel',     cat: 'pizzas', nom: 'Pizza Chèvre Miel', desc: 'Fromage, chèvre et miel.', prix: 9.75, base: true, tags: ['vege'], avis: [100, 5] },
-    { id: 'pizza-chicken',   cat: 'pizzas', nom: 'Pizza Chicken',     desc: 'Fromage, chicken et pommes de terre.', prix: 9.75, base: true, avis: [87, 8], photo: 'pizza-2' },
-    { id: 'pizza-saumon',    cat: 'pizzas', nom: 'Pizza Saumon',      desc: 'Fromage, saumon et pommes de terre.', prix: 9.75, base: true, avis: [87, 8] },
-    { id: 'pizza-thon',      cat: 'pizzas', nom: 'Pizza Thon',        desc: 'Fromage, thon et olives.', prix: 9.75, base: true, photo: 'pizza-2' },
-    { id: 'pizza-vege',      cat: 'pizzas', nom: 'Pizza Végétarienne',desc: 'Fromage, olives, poivrons, champignons et oignons.', prix: 9.75, base: true, tags: ['vege'] },
+    { id: 'pizza-3-viandes', cat: 'pizzas', nom: 'Pizza 3 Viandes',   desc: 'Base au choix, 3 viandes au choix et fromage.', prix: 9.75, base: true, choix: 3, tags: ['populaire'], avis: [100, 10] },
+    { id: 'pizza-touareg',   cat: 'pizzas', nom: 'Pizza Touareg',     desc: 'Base au choix, fromage, poulet, sauce fromagère et pommes de terre.', prix: 9.75, base: true, tags: ['maison'], avis: [100, 3], photo: 'pizza-2' },
+    { id: 'margherita',      cat: 'pizzas', nom: 'Pizza Margherita',  desc: 'Base au choix, fromage et oignons.', prix: 9.75, base: true, tags: ['populaire', 'vege'], photo: 'margherita' },
+    { id: 'combine',         cat: 'pizzas', nom: 'Pizza Combiné',     desc: 'Base au choix, fromage, viande hachée, champignons et œuf.', prix: 9.75, base: true, avis: [100, 4], photo: 'pizza-2' },
+    { id: 'orientale',       cat: 'pizzas', nom: 'Pizza Orientale',   desc: 'Base au choix, fromage, oignons, olives, merguez et œuf.', prix: 9.75, base: true },
+    { id: 'saisons',         cat: 'pizzas', nom: 'Pizza Saisons',     desc: 'Base au choix, fromage, jambon de dinde, olives, poivrons et champignons.', prix: 9.75, base: true, photo: 'pizza-2' },
+    { id: 'chevre-miel',     cat: 'pizzas', nom: 'Pizza Chèvre Miel', desc: 'Base au choix, fromage, chèvre et miel.', prix: 9.75, base: true, tags: ['vege'], avis: [100, 5] },
+    { id: 'pizza-chicken',   cat: 'pizzas', nom: 'Pizza Chicken',     desc: 'Base au choix, fromage, chicken et pommes de terre.', prix: 9.75, base: true, avis: [87, 8], photo: 'pizza-2' },
+    { id: 'pizza-saumon',    cat: 'pizzas', nom: 'Pizza Saumon',      desc: 'Base au choix, fromage, saumon et pommes de terre.', prix: 9.75, base: true, avis: [87, 8] },
+    { id: 'pizza-thon',      cat: 'pizzas', nom: 'Pizza Thon',        desc: 'Base au choix, fromage, thon et olives.', prix: 9.75, base: true, photo: 'pizza-2' },
+    { id: 'pizza-vege',      cat: 'pizzas', nom: 'Pizza Végétarienne',desc: 'Base au choix, fromage, olives, poivrons, champignons et oignons.', prix: 9.75, base: true, tags: ['vege'] },
 
     // Pizza turque
     { id: 'pizza-turque', cat: 'pizza-turque', nom: 'Pizza Turque', desc: 'Pâte fine façon turque, garniture et assaisonnement traditionnels.', prix: 5.85, menu: 7.80, tags: ['populaire'] },
@@ -170,7 +168,7 @@ window.TOUAREG = {
     { id: 'kebab',             formule: 'menu', mot: 'KEBAB',  surtitre: 'le n° 1 de la maison', titre: 'Menu Sandwich Kebab', texte: 'Viande kebab, salade, tomates et oignons. Servi avec frites et boisson.' },
     { id: 'tacos-xl',          formule: 'menu', mot: 'TACOS',  surtitre: 'pour les grosses faims', titre: 'Menu Tacos XL',     texte: '2 viandes au choix. Servi avec frites et boisson.' },
     { id: 'double-big-burger', formule: 'seul', mot: 'BURGER', surtitre: '2 steaks de 180 g',     titre: 'Double Big Burger',   texte: '2 steaks de 180 g, 2 fromages, salade et tomates. Existe aussi en menu.' },
-    { id: 'pizza-3-viandes',   formule: 'seul', mot: 'PIZZA',  surtitre: 'taille sénior',         titre: 'Pizza 3 Viandes',     texte: '3 viandes au choix. Recommandée par 100 % des clients Uber Eats qui l’ont notée.' },
+    { id: 'pizza-3-viandes',   formule: 'seul', mot: 'PIZZA',  surtitre: 'taille sénior',         titre: 'Pizza 3 Viandes',     texte: 'Base et 3 viandes au choix. Recommandée par 100 % des clients Uber Eats qui l’ont notée.' },
   ],
 
   /* Mise en page de la carte : chaque « planche » est une grande bande de couleur.
