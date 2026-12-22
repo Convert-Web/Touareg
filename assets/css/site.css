@@ -275,12 +275,12 @@ button { cursor: pointer; }
 .points { display: flex; }
 .points button { position: relative; width: 40px; height: 44px; border: 0; padding: 0; background: none; }
 .points button::before, .points button::after { content: ""; position: absolute; left: 8px; right: 8px; top: 19px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.35); }
-.points button::after { background: var(--jaune); right: auto; width: 0; }
+.points button::after { background: var(--jaune); transform: scaleX(0); transform-origin: 0 50%; }
 .points button[aria-selected="true"] { width: 68px; }
 .points button[aria-selected="true"]::before { background: rgba(255,255,255,.9); }
 .points button[aria-selected="true"]::after { animation: minuteur 7s linear forwards; }
 .hero.en-pause .points button::after { animation-play-state: paused; }
-@keyframes minuteur { from { width: 0; } to { width: calc(100% - 16px); } }
+@keyframes minuteur { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hero-pause { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--blanc); display: grid; place-items: center; padding: 0; opacity: .85; }
 .hero-pause svg { width: 16px; height: 16px; }
 @media (hover: hover) { .hero-pause:hover { background: rgba(255,255,255,.14); opacity: 1; } }
@@ -413,7 +413,7 @@ button { cursor: pointer; }
 .filtres::-webkit-scrollbar { display: none; }
 .filtre {
   flex: none; min-height: 44px; border: 1.5px solid var(--trait); background: var(--blanc); color: var(--noir); border-radius: 999px;
-  padding: 0 18px; font-size: .86rem; font-weight: 500; white-space: nowrap; transition: all .15s ease;
+  padding: 0 18px; font-size: .86rem; font-weight: 500; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease;
 }
 .filtre[aria-selected="true"] { background: var(--rouge); border-color: var(--rouge); color: var(--blanc); font-weight: 600; box-shadow: 0 8px 16px -8px rgba(227,16,27,.8); }
 .filtre:active { transform: scale(.96); }
@@ -450,13 +450,13 @@ button { cursor: pointer; }
 .plat-actions { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
 .btn-oeil {
   width: 44px; height: 44px; border-radius: 50%; border: 0; background: #efebe7; color: var(--noir);
-  display: grid; place-items: center; flex: none; transition: all .15s ease;
+  display: grid; place-items: center; flex: none; transition: background-color .15s ease, color .15s ease;
 }
 .btn-oeil svg { width: 18px; height: 18px; }
 .btn-ajouter {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 12px; border-radius: 999px; flex: 1; max-width: 140px;
   border: 1.5px solid var(--noir); background: var(--noir); color: var(--blanc); font-weight: 600; font-size: .8rem; white-space: nowrap;
-  transition: all .15s ease;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
 }
 .btn-ajouter svg { width: 16px; height: 16px; }
 .btn-ajouter:active { background: var(--rouge); border-color: var(--rouge); }
@@ -678,7 +678,7 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .choix-formule { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .option { position: relative; }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
-.option > span { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gris-clair); background: var(--blanc); cursor: pointer; transition: all .15s ease; height: 100%; min-height: 44px; }
+.option > span { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gris-clair); background: var(--blanc); cursor: pointer; transition: background-color .15s ease, border-color .15s ease, opacity .15s ease; height: 100%; min-height: 44px; }
 .option > span b { font-weight: 800; }
 .option > span small { color: var(--gris); font-size: .76rem; }
 .option > span .prix { font-weight: 900; color: var(--rouge); font-size: 1.1rem; margin-top: 4px; }
@@ -766,7 +766,7 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .toast {
   position: fixed; z-index: 80; left: 50%; bottom: calc(var(--nav-basse) + var(--bas-securite) + 16px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   background: var(--noir); color: var(--blanc); padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: .88rem;
-  display: flex; align-items: center; gap: 10px; box-shadow: var(--ombre-forte); transition: all .25s ease; max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 10px; box-shadow: var(--ombre-forte); transition: transform .3s cubic-bezier(.2,.9,.3,1.2), opacity .2s ease; max-width: calc(100vw - 32px);
 }
 .toast svg { width: 18px; height: 18px; color: var(--jaune); flex: none; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -1077,8 +1077,8 @@ body {
 
 /* Titres : capitales condensées, aspect usé */
 .diapo h2, .titre-carte, .duo-titre, .faq-tete h2, .bj-texte h2, .rayon-titre, #fiche-titre, .panier-tete h2 {
-  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
-  -webkit-mask-size: 260px; mask-size: 260px;
+  -webkit-mask-image: url('../img/usure.webp'); mask-image: url('../img/usure.webp');
+  -webkit-mask-size: 380px; mask-size: 380px;
 }
 .diapo h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .01em; line-height: .92; font-size: clamp(2.9rem, 14vw, 3.7rem); text-shadow: none; }
 @media (min-width: 768px) { .diapo h1, .diapo h2 { font-size: clamp(3.8rem, 8vw, 6.4rem); } }
@@ -1172,3 +1172,79 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 dialog .toast { position: absolute; top: calc(var(--haut-securite) + 76px); bottom: auto; }
 /* Au clavier, le lien « Aller à la carte » devient visible */
 .saut-carte:focus { width: auto; height: auto; clip: auto; overflow: visible; z-index: 100; top: 8px; left: 8px; padding: 12px 18px; border-radius: 12px; background: var(--jaune); color: var(--noir); font-weight: 700; }
+
+/* =====================================================================
+   Finitions (22/12/2026) : même design, images et effets plus soignés
+   ===================================================================== */
+/* L'usure ne tombe pas au même endroit sur tous les titres */
+.duo-titre { -webkit-mask-position: -140px -60px; mask-position: -140px -60px; }
+.faq-tete h2 { -webkit-mask-position: -40px -210px; mask-position: -40px -210px; }
+.titre-carte { -webkit-mask-position: -230px -120px; mask-position: -230px -120px; }
+.bandeau-jaune .bj-texte h2 { -webkit-mask-position: -90px -300px; mask-position: -90px -300px; }
+.fiche-corps h2, .panier-tete h2 { -webkit-mask-position: -180px -20px; mask-position: -180px -20px; }
+.rayon-titre:nth-of-type(even) { -webkit-mask-position: -120px -170px; mask-position: -120px -170px; }
+
+/* Grand bandeau : passages plus doux, et tout se repose quand on ne le voit plus */
+.diapo-visuel img { will-change: transform; }
+.diapo:not(.active) .diapo-visuel img { transform: translateX(28px) scale(.92) rotate(4deg); }
+.hero.hors-vue .diapo-visuel img, .verrou .hero .diapo-visuel img, .verrou .hero .points button::after { animation-play-state: paused; }
+
+/* Barre des rayons : noms sur une ligne, trait juste dessous, bords fondus sur ordinateur */
+.rayon { flex: 0 0 auto; min-width: 82px; padding-inline: 6px; }
+.rayon span { min-height: 1.2em; white-space: nowrap; }
+.rayon::after { bottom: 4px; }
+.rayons-liste { min-height: 87px; }
+@media (min-width: 768px) {
+  .rayon { min-width: 104px; }
+  .rayons-liste { min-height: 97px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+}
+
+/* Le plat qui s'envole vers le panier */
+.envol { position: fixed; right: auto; bottom: auto; z-index: 95; margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; will-change: transform; }
+.envol img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .25)); will-change: transform; }
+
+/* Adresse et horaires : la photo de la broche se voit vraiment */
+.infos-carte > img { inset: 0 0 auto; height: 250px; opacity: 1; object-position: 50% 42%; }
+.infos-contenu { padding-top: 158px; background: linear-gradient(180deg, rgba(29, 28, 34, .1) 0, rgba(29, 28, 34, .3) 90px, rgba(29, 28, 34, .88) 200px, var(--noir) 250px); }
+.infos-contenu address { text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+.infos-contenu address small { color: rgba(255, 255, 255, .88); }
+
+/* Fiche : on peut la tirer vers le bas pour la fermer */
+@media (max-width: 639px) { .fiche-visuel { touch-action: none; } }
+
+/* Fenêtres : elles s'ouvrent ET se referment en douceur (navigateurs récents, sinon comme avant) */
+@supports (transition-behavior: allow-discrete) {
+  /* overflow visible : sinon le navigateur fait défiler la fenêtre pour montrer la croix, et la fiche monte trop haut */
+  .fiche, .panier { position: fixed; inset: 0; z-index: 90; overflow: visible; transition: display .32s allow-discrete, overlay .32s allow-discrete; }
+  .fiche { height: fit-content; }
+  .panier { inset: 0 0 0 auto; }
+  .fiche[open] .fiche-boite, .panier[open] .panier-boite { animation: none; }
+  .fiche-boite, .panier-boite { transform: translateY(100%); transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
+  .fiche[open] .fiche-boite, .panier[open] .panier-boite { transform: none; }
+  dialog::backdrop { opacity: 0; transition: opacity .28s ease, display .32s allow-discrete, overlay .32s allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .fiche[open] .fiche-boite, .panier[open] .panier-boite { transform: translateY(100%); }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+  @media (min-width: 640px) {
+    .fiche-boite { transform: translateY(18px) scale(.97); opacity: 0; transition: transform .28s cubic-bezier(.25, .8, .3, 1), opacity .2s ease; }
+    .fiche[open] .fiche-boite { opacity: 1; }
+    .panier-boite { transform: translateX(100%); }
+    @starting-style {
+      .fiche[open] .fiche-boite { transform: translateY(18px) scale(.97); opacity: 0; }
+      .panier[open] .panier-boite { transform: translateX(100%); }
+    }
+  }
+}
+
+/* Questions : la réponse se déroule au lieu d'apparaître d'un coup */
+@supports (interpolate-size: allow-keywords) {
+  .faq-liste { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; overflow: clip; transition: height .28s ease, content-visibility .28s allow-discrete; }
+  .faq details[open]::details-content { height: auto; }
+}
+
+/* Page introuvable : même rouge profond et mêmes titres que l'accueil */
+.page-404 { background: radial-gradient(140% 100% at 70% 30%, #c3141c 0%, var(--rouge-profond) 48%, #3e0609 100%); }
+.page-404 h1 { font-family: var(--f-titre); font-weight: 400; font-size: clamp(2.3rem, 9vw, 3rem); line-height: 1; letter-spacing: .02em; }
