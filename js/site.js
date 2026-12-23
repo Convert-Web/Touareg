@@ -40,18 +40,13 @@
   /* Dimensions (version 420 px) de chaque plat détouré, pour réserver la place avant le chargement */
   const DIMS = {"americain":[420,119],"assiette":[420,171],"boisson":[352,420],"bucket":[420,311],"burger-2":[420,233],"burger":[420,347],"burger-double":[320,420],"cheese":[283,235],"croque":[420,287],"dessert":[420,236],"frites":[414,420],"kebab":[420,225],"panini":[420,244],"pide":[420,420],"pizza-2":[345,420],"pizza":[420,252],"salade":[420,388],"tacos":[420,366],"texmex":[420,360]};
   /* Photos propres à chaque plat (assets/img/plats/<id>-420.webp…) : utilisées en priorité */
-  const PLATS = {"agneau":[420,205],"americain":[420,266],"assiette-classique":[420,282],"assiette-mixte":[420,271],"big-burger":[420,350],"boursin":[420,221],"bucket-chicken":[378,420],"bucket-frites":[358,420],"bucket-kebab":[374,420],"burger-maison":[420,367],"burger-vege":[420,385],"camembert":[420,232],"cheese":[420,307],"chevre-miel":[420,277],"chicken-burger":[420,321],"chicken-curry":[420,219],"coca":[230,420],"combine":[420,308],"cordon-bleu":[420,218],"croque-monsieur":[420,295],"double-big-burger":[420,386],"double-big-plus":[380,420],"double-cheese":[420,351],"double-croc":[420,253],"fish-burger":[420,321],"forma":[420,230],"jalapenos":[420,276],"kebab":[420,224],"kefta":[420,219],"lipton":[230,420],"margherita":[420,264],"mixte":[420,233],"nuggets":[420,289],"onion-rings":[420,376],"orientale":[420,276],"panini-bolognaise":[420,205],"panini-fromage":[420,236],"panini-saumon":[420,261],"panini-thon":[420,230],"panini-viande":[420,224],"paprika":[420,203],"pepsi":[215,420],"pizza-3-viandes":[420,298],"pizza-chicken":[420,304],"pizza-saumon":[420,298],"pizza-thon":[420,280],"pizza-touareg":[420,283],"pizza-turque":[420,272],"pizza-vege":[420,300],"saisons":[420,321],"salade-cesar":[420,311],"salade-mixte":[420,309],"salade-nicoise":[420,298],"shempa":[420,224],"special":[420,232],"tacos-l":[420,214],"tacos-xl":[420,263],"tarte-daim":[420,313],"tenders":[420,245],"tiramisu":[420,360],"touareg":[420,275],"zinger-burger":[420,270],"zinger-rolo":[420,230]};
-  /* Plats du grand bandeau : aussi en 1200 px, pour les écrans Retina */
-  const GRANDS = ['kebab', 'tacos-xl', 'double-big-burger', 'pizza-3-viandes'];
-  /* tel et ordi = place disponible à l'écran [largeur, hauteur] en px : le navigateur choisit alors l'image juste assez grande */
-  function detour(cle, { alt = '', lazy = true, cls = '', tel = [64, 64], ordi = tel, palier = 768 } = {}) {
+  const PLATS = {"agneau":[420,205],"americain":[420,265],"assiette-classique":[420,301],"assiette-mixte":[420,270],"big-burger":[420,348],"boursin":[420,220],"bucket-chicken":[420,197],"bucket-frites":[357,420],"bucket-kebab":[368,420],"burger-maison":[420,366],"burger-vege":[420,385],"camembert":[420,231],"cheese":[420,306],"chevre-miel":[420,277],"chicken-burger":[420,321],"chicken-curry":[420,218],"coca":[229,420],"combine":[420,307],"cordon-bleu":[420,218],"croque-monsieur":[420,294],"double-big-burger":[420,386],"double-big-plus":[379,420],"double-cheese":[420,350],"double-croc":[420,253],"fish-burger":[420,321],"forma":[420,230],"jalapenos":[420,275],"kebab":[420,223],"kefta":[420,219],"lipton":[229,420],"margherita":[420,263],"mixte":[420,232],"nuggets":[420,288],"onion-rings":[420,375],"orientale":[420,276],"panini-bolognaise":[420,204],"panini-fromage":[420,235],"panini-saumon":[420,260],"panini-thon":[420,230],"panini-viande":[420,223],"paprika":[420,202],"pepsi":[214,420],"pizza-3-viandes":[420,297],"pizza-chicken":[420,304],"pizza-saumon":[420,298],"pizza-thon":[420,280],"pizza-touareg":[420,283],"pizza-turque":[420,270],"pizza-vege":[420,300],"saisons":[420,320],"salade-cesar":[420,310],"salade-mixte":[420,308],"salade-nicoise":[420,299],"shempa":[420,223],"special":[420,232],"tacos-l":[420,213],"tacos-xl":[420,263],"tarte-daim":[420,313],"tenders":[420,244],"tiramisu":[420,360],"touareg":[420,275],"zinger-burger":[420,268],"zinger-rolo":[420,230]};
+  function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw' } = {}) {
     const c = detourDe(cle);
     const plat = c.startsWith('p:') ? c.slice(2) : null;
     const base = plat ? `assets/img/plats/${plat}` : `assets/img/cut/${c}`;
     const [w, h] = (plat ? PLATS[plat] : DIMS[c]) || [420, 420];
-    const large = ([lx, hx]) => Math.ceil(Math.min(lx, hx * w / h));
-    const srcset = [160, 420, 600, 840, ...(GRANDS.includes(plat) ? [1200] : [])].map(t => `${base}-${t}.webp ${Math.round(t * w / Math.max(w, h))}w`).join(', ');
-    return `<img class="${cls}" src="${base}-420.webp" srcset="${srcset}" sizes="(min-width: ${palier}px) ${large(ordi)}px, ${large(tel)}px" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+    return `<img class="${cls}" src="${base}-420.webp" srcset="${base}-160.webp 160w, ${base}-420.webp 420w, ${base}-600.webp 600w, ${base}-840.webp 840w" sizes="${sizes}" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
   }
 
   const BADGES = { n1: ['badge-n1', 'N°1 des ventes'], populaire: ['badge-populaire', 'Populaire'], maison: ['badge-maison', 'Signature'], vege: ['badge-vege', 'Végétarien'] };
@@ -115,9 +110,8 @@
     } else {
       for (let i = 0; i < 8 && !liste.length; i++) ajouterJour(i, (jour + i) % 7, i === 0 ? minutes : 0);
     }
-    const resultat = liste.slice(0, 40);
-    resultat.differe = !immediat;
-    return resultat;
+    liste.differe = !immediat;
+    return liste;
   }
 
   /* ---------- Diaporama du haut ---------- */
@@ -145,7 +139,7 @@
         </div>
         <div class="diapo-visuel">
           <span class="soleil" aria-hidden="true"></span>
-          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, tel: [345, 182], ordi: [560, 400] })}
+          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, sizes: '(min-width: 768px) 560px, 300px' })}
           <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
         </div>
       </div>`;
@@ -157,10 +151,9 @@
     const btnPause = $('[data-pause]');
     let courant = 0;
     let pauseVoulue = mouvementReduit; // choix du visiteur (ou réglage « réduire les animations »)
-    let survol = false, focusClavier = false, horsVue = false;
+    let survol = false, focusClavier = false;
     const majLecture = () => {
-      hero.classList.toggle('en-pause', pauseVoulue || survol || focusClavier || horsVue);
-      hero.classList.toggle('hors-vue', horsVue);
+      hero.classList.toggle('en-pause', pauseVoulue || survol || focusClavier);
       btnPause.setAttribute('aria-label', pauseVoulue ? 'Reprendre le défilement' : 'Mettre en pause le défilement');
       btnPause.innerHTML = icone(pauseVoulue ? 'lecture' : 'pause');
     };
@@ -184,8 +177,6 @@
     hero.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { survol = false; majLecture(); } });
     hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusClavier = true; majLecture(); } });
     hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
-    /* Bandeau sorti de l'écran : le diaporama attend, la batterie du téléphone aussi */
-    if ('IntersectionObserver' in window) new IntersectionObserver(e => { horsVue = !e[e.length - 1].isIntersecting; majLecture(); }, { threshold: .15 }).observe(hero);
     // glisser du doigt
     let x0 = null, y0 = 0;
     hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -205,7 +196,7 @@
 
   function rendreRayons() {
     $('[data-rayons]').innerHTML = T.categories.map(c =>
-      `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', tel: [60, 48], ordi: [74, 58] })}<span>${c.nom}</span></button>`).join('');
+      `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 74px, 60px' })}<span>${c.nom}</span></button>`).join('');
     $$('[data-defiler]').forEach(b => b.addEventListener('click', () => {
       const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: 'smooth' });
     }));
@@ -236,7 +227,7 @@
       : badges({ tags: (p.tags || []).slice(0, 1) });
     return `<article class="plat" data-plat-ligne="${p.id}">
       <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
-      <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, tel: [165, 104], ordi: [215, 150] })}</button>
+      <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
       <div class="plat-note">${note}</div>
       <h3>${echap(p.nom)}</h3>
       <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
@@ -347,7 +338,6 @@
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
-        envoler($('.plat-image img', d.closest('.plat')));
         ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 });
         toast(`${p.nom} ajouté au panier`, { panier: true });
       }
@@ -364,7 +354,7 @@
       .filter(p => (parRayon[p.cat] = (parRayon[p.cat] || 0) + 1) <= 2)
       .slice(0, 5);
     $('[data-palmares]').innerHTML = liste.map(p => `<li class="fav">
-      <span class="fav-img">${detour(detourPlat(p), { alt: '', tel: [58, 50] })}</span>
+      <span class="fav-img">${detour(detourPlat(p), { alt: '', sizes: '64px' })}</span>
       <span class="fav-texte">
         <b>${echap(p.nom)}</b>
         <span class="fav-note">${icone('etoile')}${p.avis[0]} % recommandé · ${p.avis[1]} avis</span>
@@ -399,7 +389,7 @@
     const enMenu = !!p.menu && formule === 'menu';
     ficheForm.innerHTML = `
       <div class="fiche-visuel">
-        ${detour(detourPlat(p), { alt: p.nom, lazy: false, tel: [310, 156], ordi: [390, 190], palier: 640 })}
+        ${detour(detourPlat(p), { alt: p.nom, lazy: false, sizes: '(min-width: 640px) 390px, 280px' })}
         <button class="rond" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
       <div class="fiche-corps">
@@ -530,41 +520,36 @@
     invalides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     if (invalides.length) { invalides[0].focus(); return; }
     const o = lireFiche();
-    const depart = $('.fiche-visuel img', ficheForm);
-    envoler(depart);
     ajouterAuPanier(ficheProduit.id, o);
     fermerDialog(fiche);
     toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' en menu' : ''} ajouté`, { panier: true });
   });
 
-  /* ---------- Le plat s'envole jusqu'au panier ---------- */
-  function envoler(img) {
-    const cible = $$('.nav-panier-rond, .rond-panier').find(el => el.offsetWidth);
-    if (mouvementReduit || !img || !cible || !img.animate) return;
-    const a = img.getBoundingClientRect(), b = cible.getBoundingClientRect();
-    if (!a.width) return;
-    const x = document.createElement('div'), y = img.cloneNode();
-    x.className = 'envol'; x.setAttribute('aria-hidden', 'true');
-    y.removeAttribute('class'); y.alt = ''; y.loading = 'eager';
-    x.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
-    x.append(y);
-    document.body.append(x);
-    if (x.showPopover) { x.popover = 'manual'; x.showPopover(); } // au-dessus de la fiche qui se ferme
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    const reglage = { duration: 620, fill: 'forwards' };
-    /* Horizontal régulier, vertical qui accélère : la trajectoire fait une courbe */
-    x.animate([{ transform: 'none' }, { transform: `translateX(${dx}px)` }], { ...reglage, easing: 'cubic-bezier(.3,.1,.5,1)' });
-    y.animate([
-      { transform: 'none', opacity: 1 },
-      { transform: `translateY(${dy * .12 - 18}px) scale(.72)`, opacity: 1, offset: .35 },
-      { transform: `translateY(${dy}px) scale(${Math.max(.08, 26 / a.width)})`, opacity: .5 },
-    ], { ...reglage, easing: 'cubic-bezier(.5,0,.75,.6)' }).finished.then(() => {
-      x.remove();
-      cible.animate([{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
-    }, () => x.remove());
-  }
-
   /* ---------- Fenêtres ---------- */
+  /* Téléphone : le bouton « retour » ferme la fiche ou le panier au lieu de quitter le site.
+     Ouvrir une fenêtre ajoute une étape à l'historique ; la fermer autrement (croix, à côté…) retire cette étape. */
+  let etape = false, recul = false, hauteur = 0, apresRecul = null;
+  function poserEtape() {
+    if (etape || recul) return;
+    hauteur = window.scrollY;
+    history.scrollRestoration = 'manual';
+    history.pushState({ fenetre: true }, '');
+    etape = true;
+  }
+  /* La page reste exactement où elle était derrière la fenêtre */
+  function remettrePage() {
+    if (Math.abs(window.scrollY - hauteur) > 1) window.scrollTo({ top: hauteur, behavior: 'instant' });
+    requestAnimationFrame(() => { if (!etape) history.scrollRestoration = 'auto'; });
+  }
+  window.addEventListener('popstate', () => {
+    if (recul) recul = false; // l'étape retirée par le site lui-même
+    else if (etape) { etape = false; fermerDialog(fiche.open ? fiche : panierDlg); }
+    else return;
+    remettrePage();
+    if (apresRecul) { requestAnimationFrame(apresRecul); apresRecul = null; }
+    if (fiche.open || panierDlg.open) poserEtape();
+  });
+
   let dernierFocus = null;
   function ouvrirDialog(d) {
     if (d.open) return;
@@ -574,6 +559,7 @@
     cacherToast();
     d.append($('[data-toast]'));
     document.body.classList.add('verrou');
+    poserEtape();
   }
   function fermerDialog(d) {
     if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open');
@@ -581,7 +567,11 @@
   const panierDlg = $('#panier');
   [fiche, panierDlg].forEach(d => {
     d.addEventListener('close', () => {
-      if (!fiche.open && !panierDlg.open) { document.body.classList.remove('verrou'); document.body.append($('[data-toast]')); }
+      if (!fiche.open && !panierDlg.open) {
+        document.body.classList.remove('verrou');
+        document.body.append($('[data-toast]'));
+        if (etape) { etape = false; recul = true; history.back(); }
+      }
       if (dernierFocus && document.contains(dernierFocus)) dernierFocus.focus({ preventScroll: true });
     });
     /* On ferme en touchant à côté, pas quand on relâche la souris dehors après avoir sélectionné du texte */
@@ -590,36 +580,10 @@
     d.addEventListener('click', e => { if (e.target === d && appuiDehors) fermerDialog(d); });
   });
 
-  /* Téléphone : la fiche se ferme aussi en tirant sa photo vers le bas */
-  (function glisserFiche() {
-    let y0 = null, dy = 0, t0 = 0;
-    const petit = window.matchMedia('(max-width: 639px)');
-    ficheForm.addEventListener('pointerdown', e => {
-      if (!petit.matches || e.pointerType === 'mouse' || !e.target.closest('.fiche-visuel') || e.target.closest('button')) return;
-      y0 = e.clientY; dy = 0; t0 = e.timeStamp;
-      ficheForm.setPointerCapture(e.pointerId);
-    });
-    ficheForm.addEventListener('pointermove', e => {
-      if (y0 == null) return;
-      dy = Math.max(0, e.clientY - y0);
-      ficheForm.style.transition = 'none';
-      ficheForm.style.transform = `translateY(${dy}px)`;
-    });
-    const fin = e => {
-      if (y0 == null) return;
-      const vite = dy / Math.max(1, e.timeStamp - t0) > .6;
-      y0 = null;
-      ficheForm.style.transition = '';
-      if (e.type === 'pointerup' && (dy > 110 || (vite && dy > 30))) { void ficheForm.offsetHeight; fermerDialog(fiche); }
-      ficheForm.style.transform = '';
-    };
-    ficheForm.addEventListener('pointerup', fin);
-    ficheForm.addEventListener('pointercancel', fin);
-  })();
-
   /* ---------- Panier ---------- */
   let panier = lire(CLE_PANIER, []).filter(l => parId[l.id]);
   let commandeEnvoyee = false;
+  let lienCommande = ''; // la commande envoyée, pour rouvrir WhatsApp s'il ne s'est pas ouvert
   let panierOuvertA = Date.now();
   function ouvrirPanier() { panierOuvertA = Date.now(); rendrePanier(); ouvrirDialog(panierDlg); }
 
@@ -674,14 +638,14 @@
         <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
         <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
-        <p>WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
+        <p>WhatsApp ne s’est pas ouvert ? <a href="${echap(lienCommande)}" target="_blank" rel="noopener"><b>Ouvrir WhatsApp</b></a> ou appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
       </div>`;
       pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide">${detour('p:big-burger', { alt: '', tel: [170, 141] })}<strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/cut/burger-420.webp" width="420" height="347" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
       pied.innerHTML = `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`;
       return;
     }
@@ -693,7 +657,7 @@
       <ul class="lignes">${panier.map((l, i) => {
         const p = parId[l.id];
         return `<li class="ligne">
-          <span class="ligne-img">${detour(detourPlat(p), { alt: '', tel: [54, 54] })}</span>
+          <span class="ligne-img">${detour(detourPlat(p), { alt: '', sizes: '62px' })}</span>
           <div><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
           <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
           <div class="ligne-actions">
@@ -768,7 +732,7 @@
     return `<div class="suggestions"><h3>${titre}</h3><div class="suggestions-liste">${liste.slice(0, 3).map(id => {
       const p = parId[id];
       return `<button class="suggestion" type="button" data-suggestion="${id}" aria-label="Ajouter ${echap(p.nom)}, ${euros(prixDe(p))}">
-        ${detour(detourPlat(p), { alt: '', tel: [64, 48] })}<span>${echap(p.nom)}</span><b class="prix">+ ${euros(prixDe(p))}</b></button>`;
+        ${detour(detourPlat(p), { alt: '', sizes: '48px' })}<span>${echap(p.nom)}</span><b class="prix">+ ${euros(prixDe(p))}</b></button>`;
     }).join('')}</div></div>`;
   }
 
@@ -792,7 +756,7 @@
     const noms = d.lignes.map(l => `${l.qte} × ${parId[l.id].nom}${l.formule === 'menu' ? ' (menu)' : ''}`);
     const resume = noms.slice(0, 2).join(', ') + (noms.length > 2 ? ` et ${noms.length - 2} autre${noms.length > 3 ? 's' : ''}` : '');
     return `<div class="reprise reprise-${ou}">
-      <span class="reprise-img">${detour(detourPlat(parId[d.lignes[0].id]), { alt: '', tel: [50, 50] })}</span>
+      <span class="reprise-img">${detour(detourPlat(parId[d.lignes[0].id]), { alt: '', sizes: '64px' })}</span>
       <div class="reprise-texte"><b>Comme la dernière fois ?</b><span>${echap(resume)} · <span class="prix">${euros(total)}</span></span></div>
       <button class="btn btn-faim reprise-btn" type="button" data-recommander>Recommander</button>
     </div>`;
@@ -861,7 +825,12 @@
     if (sug) { const p = parId[sug.dataset.suggestion]; ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 }); focusPanier(); return toast(`${p.nom} ajouté`); }
     const s = e.target.closest('[data-ligne-suppr]');
     if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); sauver(); return focusPanier(); }
-    if (e.target.closest('[data-fermer-panier]')) return fermerDialog(panierDlg);
+    const fermer = e.target.closest('[data-fermer-panier]');
+    if (fermer) {
+      /* « Voir la carte » : on ferme d'abord, la page descend ensuite */
+      if (fermer.matches('a')) { e.preventDefault(); apresRecul = () => $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth' }); }
+      return fermerDialog(panierDlg);
+    }
     if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; brouillon.retrait = ''; brouillon.remarque = ''; ecrire('touareg.client.v1', brouillon); sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
     if (e.target.closest('[data-envoyer]')) {
@@ -902,7 +871,8 @@
       }
       const f = { nom, retrait, remarque: form.remarque.value.trim() };
       ecrire('touareg.dernier-envoi.v1', Date.now());
-      window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
+      lienCommande = `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`;
+      window.open(lienCommande, '_blank', 'noopener');
       suivre('commande-whatsapp');
       ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, gratine, note, qte }) => ({ id, formule, boisson, base, viandes, gratine, note, qte })) });
       commandeEnvoyee = true;
