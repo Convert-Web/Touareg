@@ -110,9 +110,8 @@
     } else {
       for (let i = 0; i < 8 && !liste.length; i++) ajouterJour(i, (jour + i) % 7, i === 0 ? minutes : 0);
     }
-    const resultat = liste.slice(0, 40);
-    resultat.differe = !immediat;
-    return resultat;
+    liste.differe = !immediat;
+    return liste;
   }
 
   /* ---------- Diaporama du haut ---------- */
@@ -527,6 +526,30 @@
   });
 
   /* ---------- Fenêtres ---------- */
+  /* Téléphone : le bouton « retour » ferme la fiche ou le panier au lieu de quitter le site.
+     Ouvrir une fenêtre ajoute une étape à l'historique ; la fermer autrement (croix, à côté…) retire cette étape. */
+  let etape = false, recul = false, hauteur = 0, apresRecul = null;
+  function poserEtape() {
+    if (etape || recul) return;
+    hauteur = window.scrollY;
+    history.scrollRestoration = 'manual';
+    history.pushState({ fenetre: true }, '');
+    etape = true;
+  }
+  /* La page reste exactement où elle était derrière la fenêtre */
+  function remettrePage() {
+    if (Math.abs(window.scrollY - hauteur) > 1) window.scrollTo({ top: hauteur, behavior: 'instant' });
+    requestAnimationFrame(() => { if (!etape) history.scrollRestoration = 'auto'; });
+  }
+  window.addEventListener('popstate', () => {
+    if (recul) recul = false; // l'étape retirée par le site lui-même
+    else if (etape) { etape = false; fermerDialog(fiche.open ? fiche : panierDlg); }
+    else return;
+    remettrePage();
+    if (apresRecul) { requestAnimationFrame(apresRecul); apresRecul = null; }
+    if (fiche.open || panierDlg.open) poserEtape();
+  });
+
   let dernierFocus = null;
   function ouvrirDialog(d) {
     if (d.open) return;
@@ -536,6 +559,7 @@
     cacherToast();
     d.append($('[data-toast]'));
     document.body.classList.add('verrou');
+    poserEtape();
   }
   function fermerDialog(d) {
     if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open');
@@ -543,7 +567,11 @@
   const panierDlg = $('#panier');
   [fiche, panierDlg].forEach(d => {
     d.addEventListener('close', () => {
-      if (!fiche.open && !panierDlg.open) { document.body.classList.remove('verrou'); document.body.append($('[data-toast]')); }
+      if (!fiche.open && !panierDlg.open) {
+        document.body.classList.remove('verrou');
+        document.body.append($('[data-toast]'));
+        if (etape) { etape = false; recul = true; history.back(); }
+      }
       if (dernierFocus && document.contains(dernierFocus)) dernierFocus.focus({ preventScroll: true });
     });
     /* On ferme en touchant à côté, pas quand on relâche la souris dehors après avoir sélectionné du texte */
@@ -555,6 +583,7 @@
   /* ---------- Panier ---------- */
   let panier = lire(CLE_PANIER, []).filter(l => parId[l.id]);
   let commandeEnvoyee = false;
+  let lienCommande = ''; // la commande envoyée, pour rouvrir WhatsApp s'il ne s'est pas ouvert
   let panierOuvertA = Date.now();
   function ouvrirPanier() { panierOuvertA = Date.now(); rendrePanier(); ouvrirDialog(panierDlg); }
 
@@ -609,7 +638,7 @@
         <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
         <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
-        <p>WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
+        <p>WhatsApp ne s’est pas ouvert ? <a href="${echap(lienCommande)}" target="_blank" rel="noopener"><b>Ouvrir WhatsApp</b></a> ou appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
       </div>`;
       pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
@@ -796,7 +825,12 @@
     if (sug) { const p = parId[sug.dataset.suggestion]; ajouterAuPanier(p.id, { formule: 'seul', boisson: '', base: '', viandes: '', note: '', qte: 1 }); focusPanier(); return toast(`${p.nom} ajouté`); }
     const s = e.target.closest('[data-ligne-suppr]');
     if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); sauver(); return focusPanier(); }
-    if (e.target.closest('[data-fermer-panier]')) return fermerDialog(panierDlg);
+    const fermer = e.target.closest('[data-fermer-panier]');
+    if (fermer) {
+      /* « Voir la carte » : on ferme d'abord, la page descend ensuite */
+      if (fermer.matches('a')) { e.preventDefault(); apresRecul = () => $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth' }); }
+      return fermerDialog(panierDlg);
+    }
     if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; brouillon.retrait = ''; brouillon.remarque = ''; ecrire('touareg.client.v1', brouillon); sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
     if (e.target.closest('[data-envoyer]')) {
@@ -837,7 +871,8 @@
       }
       const f = { nom, retrait, remarque: form.remarque.value.trim() };
       ecrire('touareg.dernier-envoi.v1', Date.now());
-      window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
+      lienCommande = `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`;
+      window.open(lienCommande, '_blank', 'noopener');
       suivre('commande-whatsapp');
       ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, gratine, note, qte }) => ({ id, formule, boisson, base, viandes, gratine, note, qte })) });
       commandeEnvoyee = true;
