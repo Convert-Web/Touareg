@@ -1248,3 +1248,15 @@ dialog .toast { position: absolute; top: calc(var(--haut-securite) + 76px); bott
 /* Page introuvable : même rouge profond et mêmes titres que l'accueil */
 .page-404 { background: radial-gradient(140% 100% at 70% 30%, #c3141c 0%, var(--rouge-profond) 48%, #3e0609 100%); }
 .page-404 h1 { font-family: var(--f-titre); font-weight: 400; font-size: clamp(2.3rem, 9vw, 3rem); line-height: 1; letter-spacing: .02em; }
+
+/* =====================================================================
+   Plus simple à comprendre (25/12/2026)
+   ===================================================================== */
+/* Le message « ajouté » se lit en entier, sur deux lignes s'il le faut */
+@media (max-width: 1023px) {
+  .toast.avec-action span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+}
+/* Bouton de la fiche : « Ajouter au panier », et seulement « Ajouter » sur les petits téléphones */
+@media (max-width: 389px) { .fiche-pied .mot-panier { display: none; } }
+/* « 87 % recommandé » tient sur une ligne, même sur les petits téléphones */
+.plat-note { white-space: nowrap; }
