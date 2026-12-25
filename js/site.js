@@ -435,7 +435,7 @@
             <label class="option"><input type="radio" name="gratine" value="oui"><span>Gratiné <span class="prix prix-supp">+ ${euros(prixGratine(p))}</span></span></label>
           </div>
         </fieldset>` : ''}
-        <div class="champ"><label for="f-note">Une demande ? <small>(facultatif)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates"></textarea></div>
+        <div class="champ"><label for="f-note">Une demande ? <small>(facultatif)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates (2 sauces maximum)"></textarea></div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
