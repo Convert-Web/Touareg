@@ -762,8 +762,7 @@
       <button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
       <p class="petit-texte">WhatsApp s’ouvre avec la commande déjà écrite : appuyez sur la flèche d’envoi. Vous payez au comptoir.</p>
       <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>`;
-    /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
-       (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
+    /* APERÇU : pas de commande en ligne, seulement par téléphone (voir reglages.apercu) */
     if (apercu) pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
@@ -809,7 +808,7 @@
     }).join('')}</div></div>`;
   }
 
-  /* Économie par rapport à Uber Eats : seulement quand le site affiche les prix comptoir (diviseurPrix > 1) */
+  /* Économie par rapport à Uber Eats : seulement quand diviseurPrix > 1 */
   const economie = () => (R.diviseurPrix || 1) > 1
     ? arrondi(panier.reduce((s, l) => s + (((l.formule === 'menu' ? parId[l.id].menu : parId[l.id].prix) || 0) + (l.gratine ? parId[l.id].gratine || 0 : 0)) * l.qte, 0) - totalPanier())
     : 0;

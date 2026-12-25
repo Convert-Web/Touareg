@@ -32,10 +32,9 @@ window.TOUAREG = {
     },
     delaiPreparation: 20,             // minutes, pour le premier créneau de retrait proposé
 
-    /* Les prix ci-dessous sont ceux d'Uber Eats. Ils sont tous égaux au prix comptoir × 1,3.
-       Mettre 1.3 ici pour afficher les prix comptoir sur le site (ex. 7,80 € → 6,00 €). */
+    /* Tous les prix affichés sont divisés par ce nombre (1 = prix tels quels). */
     diviseurPrix: 1,
-    apercu: true,                     // APERÇU avant signature : bandeau + commande par téléphone seulement. À la signature : false.
+    apercu: true,                     // APERÇU : bandeau + commande par téléphone seulement (false = site normal)
 
     /* Mesure d'audience GoatCounter (gratuite, sans cookie). Créer un compte sur goatcounter.com,
        puis mettre ici le code choisi (ex. 'letouareg' pour letouareg.goatcounter.com).
@@ -45,7 +44,7 @@ window.TOUAREG = {
 
   /* Boissons proposées dans les menus */
   boissonsMenu: ['Coca-Cola', 'Pepsi', 'Lipton Ice Tea'],
-  /* Viandes proposées en boutons (menu Uber Eats du restaurant, déc. 2026). Un plat les utilise avec listeViandes: 'tacos' */
+  /* Viandes proposées en boutons. Un plat les utilise avec listeViandes: 'tacos' */
   listesViandes: { tacos: ['Viande hachée', 'Chicken', 'Steak haché', 'Tenders', 'Nuggets', 'Cordon bleu', 'Merguez'] },
 
   /* ---------- Catégories (ordre d'affichage) ---------- */
