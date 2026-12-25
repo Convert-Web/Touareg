@@ -85,7 +85,7 @@
     const s = statut();
     $$('[data-statut]').forEach(el => { el.textContent = texteStatut(s); el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ~${delai} min` : 'Précommande'; });
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commandez à l’avance'; });
     return s;
   }
 
@@ -231,7 +231,7 @@
   function cartePlat(p) {
     const fav = favoris.has(p.id);
     const note = p.avis
-      ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
+      ? `<span class="etoiles">${icone('etoile')}</span><span title="${p.avis[0]} % des clients Uber Eats qui l’ont noté le recommandent (${p.avis[1]} avis)">${p.avis[0]} % recommandé</span>`
       : badges({ tags: (p.tags || []).slice(0, 1) });
     return `<article class="plat" data-plat-ligne="${p.id}">
       <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
@@ -408,34 +408,34 @@
           ${p.desc ? `<p class="desc">${echap(p.desc)}</p>` : ''}
         </div>
         ${p.menu ? `<fieldset class="champ">
-          <legend>Formule</legend>
+          <legend>Seul ou en menu ?</legend>
           <div class="choix-formule">
-            <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span><b>Seul</b><small>Le plat uniquement</small><span class="prix">${euros(prixDe(p))}</span></span></label>
-            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span><b>En menu</b><small>+ ${euros(arrondi(prixDe(p, 'menu') - prixDe(p)))} : frites + boisson</small><span class="prix">${euros(prixDe(p, 'menu'))}</span></span></label>
+            <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span><b>Seul</b><small>Juste le plat</small><span class="prix">${euros(prixDe(p))}</span></span></label>
+            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span><b>En menu</b><small>Avec frites et boisson</small><span class="prix">${euros(prixDe(p, 'menu'))}</span></span></label>
           </div>
         </fieldset>
         <fieldset class="champ" data-bloc-boisson hidden>
-          <legend>Boisson du menu</legend>
+          <legend>Quelle boisson ?</legend>
           <div class="pastilles-choix">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
         </fieldset>` : ''}
         ${p.base ? `<fieldset class="champ" data-base>
-          <legend>Base de la pizza <small>(obligatoire)</small></legend>
+          <legend>Choisissez la base</legend>
           <div class="pastilles-choix">${['Tomate', 'Crème fraîche'].map(b => `<label class="option"><input type="radio" name="base" value="${b}"><span>${b}</span></label>`).join('')}</div>
           <p class="erreur" id="err-base" hidden>Choisissez la base de votre pizza.</p>
         </fieldset>` : ''}
         ${p.choix && listeViandes(p).length ? `<fieldset class="champ" data-viandes data-nombre="${p.choix}">
-          <legend>${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(${p.choix > 1 ? `${p.choix} au choix` : 'obligatoire'})</small></legend>
+          <legend>${p.choix > 1 ? `Choisissez ${p.choix} viandes <small data-compte-viandes aria-live="polite">(0 sur ${p.choix})</small>` : 'Choisissez votre viande'}</legend>
           <div class="pastilles-choix">${listeViandes(p).map(v => `<label class="option"><input type="${p.choix > 1 ? 'checkbox' : 'radio'}" name="viande" value="${echap(v)}"><span>${echap(v)}</span></label>`).join('')}</div>
           <p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Choisissez ${p.choix} viandes.` : 'Choisissez votre viande.'}</p>
-        </fieldset>` : p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Vos ${p.choix} viandes` : 'Votre viande'} <small>(obligatoire)</small></label><input class="saisie" id="f-viandes" name="viandes" placeholder="${p.choix > 1 ? 'Ex. kebab et poulet' : 'Ex. kebab'}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
+        </fieldset>` : p.choix ? `<div class="champ"><label for="f-viandes">${p.choix > 1 ? `Écrivez vos ${p.choix} viandes` : 'Écrivez votre viande'}</label><input class="saisie" id="f-viandes" name="viandes" placeholder="${EXEMPLES_VIANDES[Math.min(p.choix, 4) - 1]}" maxlength="90" required aria-describedby="err-viandes"><p class="erreur" id="err-viandes" hidden>${p.choix > 1 ? `Indiquez vos ${p.choix} viandes.` : 'Indiquez votre viande.'}</p></div>` : ''}
         ${p.gratine ? `<fieldset class="champ">
-          <legend>Gratiné ? <small>(fromage fondu sur le dessus)</small></legend>
+          <legend>Gratiné ? <small>(du fromage fondu dessus)</small></legend>
           <div class="pastilles-choix">
             <label class="option"><input type="radio" name="gratine" value="" checked><span>Non merci</span></label>
             <label class="option"><input type="radio" name="gratine" value="oui"><span>Gratiné <span class="prix prix-supp">+ ${euros(prixGratine(p))}</span></span></label>
           </div>
         </fieldset>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? <small>(sauce, sans oignons…)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates"></textarea></div>
+        <div class="champ"><label for="f-note">Une demande ? <small>(facultatif)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sauce blanche, sans tomates (2 sauces maximum)"></textarea></div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
@@ -443,13 +443,15 @@
           <output name="qte" aria-live="polite">1</output>
           <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
         </div>
-        <button class="btn" type="submit"><span>Ajouter</span><span class="prix" data-fiche-total></span></button>
+        <button class="btn" type="submit"><span>Ajouter<span class="mot-panier"> au panier</span></span><span class="prix" data-fiche-total></span></button>
       </div>`;
     majFiche();
     ouvrirDialog(fiche);
   }
 
   const listeViandes = p => ((T.listesViandes || {})[p.listeViandes] || []);
+  /* Exemple qui a autant de viandes que le plat en demande */
+  const EXEMPLES_VIANDES = ['Ex. kebab', 'Ex. kebab et poulet', 'Ex. kebab, poulet et merguez', 'Ex. kebab, poulet, merguez et steak haché'];
   function lireFiche() {
     const f = ficheForm;
     const formule = (f.querySelector('input[name="formule"]:checked') || {}).value || 'seul';
@@ -473,6 +475,8 @@
     if (fsV) {
       const cases = $$('input', fsV), n = cases.filter(c => c.checked).length, voulu = Number(fsV.dataset.nombre);
       if (cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = !c.checked && n >= voulu; });
+      const compte = $('[data-compte-viandes]', fsV);
+      if (compte) compte.textContent = `(${n} sur ${voulu})`;
       if (n === voulu) marquerViandes(true);
     }
     $('[data-fiche-total]', ficheForm).textContent = euros(prixUnitaire(ficheProduit, o.formule, o.gratine) * o.qte);
@@ -525,7 +529,11 @@
     const fsBase = $('fieldset[data-base]', ficheForm);
     if (fsBase && !marquerBase(!!$('input:checked', fsBase))) invalides.unshift($('input', fsBase));
     const fsV = $('fieldset[data-viandes]', ficheForm);
-    if (fsV && !marquerViandes($$('input:checked', fsV).length === Number(fsV.dataset.nombre))) invalides.push($('input', fsV));
+    if (fsV) {
+      const n = $$('input:checked', fsV).length, voulu = Number(fsV.dataset.nombre), reste = voulu - n;
+      if (reste > 0) $('#err-viandes').textContent = n === 0 ? (voulu > 1 ? `Choisissez ${voulu} viandes.` : 'Choisissez votre viande.') : `Encore ${reste} viande${reste > 1 ? 's' : ''} à choisir.`;
+      if (!marquerViandes(reste === 0)) invalides.push($('input', fsV));
+    }
     invalides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     if (invalides.length) { invalides[0].focus(); return; }
     const o = lireFiche();
@@ -685,7 +693,7 @@
     const d = [];
     if (l.formule === 'menu') d.push(`Menu${l.boisson ? ' · ' + l.boisson : ''}`);
     if (l.base) d.push('Base : ' + l.base);
-    if (l.viandes) d.push((l.viandes.includes(',') ? 'Viandes : ' : 'Viande : ') + l.viandes);
+    if (l.viandes) d.push((l.viandes.includes(',') || (parId[l.id].choix || 1) > 1 ? 'Viandes : ' : 'Viande : ') + l.viandes);
     if (l.gratine) d.push('Gratiné');
     if (l.note) d.push('« ' + l.note + ' »');
     return d;
@@ -702,16 +710,16 @@
       corps.innerHTML = `<div class="envoye">
         <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
-        <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
-        <p>WhatsApp ne s’est pas ouvert ? <a href="${echap(lienCommande)}" target="_blank" rel="noopener"><b>Ouvrir WhatsApp</b></a> ou appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
+        <p>Votre commande est déjà écrite dans WhatsApp. Appuyez sur <b>la flèche d’envoi</b> pour nous l’envoyer.</p>
+        <p>WhatsApp ne s’est pas ouvert ? <a href="${echap(lienCommande)}" target="_blank" rel="noopener"><b>Ouvrir WhatsApp</b></a> ou appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.</p>
       </div>`;
-      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
+      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}J’ai envoyé ma commande</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (!panier.length) {
       corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide">${detour('p:big-burger', { alt: '', tel: [170, 141] })}<strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
-      pied.innerHTML = `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`;
+      pied.innerHTML = `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`;
       return;
     }
     const s = statut();
@@ -742,20 +750,19 @@
         ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
         <div class="champ"><label for="c-nom">Votre prénom <small>(obligatoire)</small></label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
-        <div class="champ"><label for="c-retrait">Heure de retrait</label>
+        <div class="champ"><label for="c-retrait">Quand venez-vous la chercher ?</label>
           <select class="saisie" id="c-retrait" name="retrait">${options.map(o => `<option${o === retraitChoisi ? ' selected' : ''}>${echap(o)}</option>`).join('')}</select>
         </div>
-        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(facultatif)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
+        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(facultatif)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
       </form>`;
     pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
       <button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
-      <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
-      <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>`;
-    /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
-       (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
+      <p class="petit-texte">WhatsApp s’ouvre avec la commande déjà écrite : appuyez sur la flèche d’envoi. Vous payez au comptoir.</p>
+      <p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>`;
+    /* APERÇU : pas de commande en ligne, seulement par téléphone (voir reglages.apercu) */
     if (apercu) pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
@@ -768,7 +775,7 @@
     if (l.formule === 'menu' || !p.menu) return '';
     const supplement = arrondi(prixDe(p, 'menu') - prixDe(p));
     return `<div class="passer-menu">
-      <p><b>En menu pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b> : frites + boisson. Votre boisson :</p>
+      <p><b>Envie d’un menu ?</b> Frites et boisson pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}. Choisissez la boisson :</p>
       <div class="passer-menu-choix">${T.boissonsMenu.map(bo => `<button type="button" data-menu-ligne="${i}" data-boisson="${echap(bo)}">${echap(bo)}</button>`).join('')}</div>
     </div>`;
   }
@@ -793,7 +800,7 @@
     if (!liste.length) return '';
     /* Le titre dit ce qui est proposé : boissons seules, desserts seuls, sinon « Un petit plus ? » */
     const types = new Set(liste.slice(0, 3).map(id => Object.keys(SUGGESTIONS).find(t => SUGGESTIONS[t].includes(id))));
-    const titre = types.size === 1 && types.has('boisson') ? 'Une boisson avec ça ?' : types.size === 1 && types.has('dessert') ? 'Un petit dessert ?' : 'Un petit plus ?';
+    const titre = types.size === 1 && types.has('boisson') ? 'Une boisson avec ça ?' : types.size === 1 && types.has('dessert') ? 'Un petit dessert ?' : 'Un petit plus ?';
     return `<div class="suggestions"><h3>${titre}</h3><div class="suggestions-liste">${liste.slice(0, 3).map(id => {
       const p = parId[id];
       return `<button class="suggestion" type="button" data-suggestion="${id}" aria-label="Ajouter ${echap(p.nom)}, ${euros(prixDe(p))}">
@@ -801,7 +808,7 @@
     }).join('')}</div></div>`;
   }
 
-  /* Économie par rapport à Uber Eats : seulement quand le site affiche les prix comptoir (diviseurPrix > 1) */
+  /* Économie par rapport à Uber Eats : seulement quand diviseurPrix > 1 */
   const economie = () => (R.diviseurPrix || 1) > 1
     ? arrondi(panier.reduce((s, l) => s + (((l.formule === 'menu' ? parId[l.id].menu : parId[l.id].prix) || 0) + (l.gratine ? parId[l.id].gratine || 0 : 0)) * l.qte, 0) - totalPanier())
     : 0;
@@ -822,7 +829,7 @@
     const resume = noms.slice(0, 2).join(', ') + (noms.length > 2 ? ` et ${noms.length - 2} autre${noms.length > 3 ? 's' : ''}` : '');
     return `<div class="reprise reprise-${ou}">
       <span class="reprise-img">${detour(detourPlat(parId[d.lignes[0].id]), { alt: '', tel: [50, 50] })}</span>
-      <div class="reprise-texte"><b>Comme la dernière fois ?</b><span>${echap(resume)} · <span class="prix">${euros(total)}</span></span></div>
+      <div class="reprise-texte"><b>Comme la dernière fois ?</b><span>${echap(resume)} · <span class="prix">${euros(total)}</span></span></div>
       <button class="btn btn-faim reprise-btn" type="button" data-recommander>Recommander</button>
     </div>`;
   }

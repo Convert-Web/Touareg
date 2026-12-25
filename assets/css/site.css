@@ -193,7 +193,7 @@ button { cursor: pointer; }
 .nav-panier.plein .prix { color: var(--rouge); }
 @media (min-width: 1024px) { .nav-basse { display: none; } }
 
-/* ---------- Haut de page : le plat sur un disque, sans halo ni décor ---------- */
+/* ---------- Haut de page : le plat sur un disque ---------- */
 .hero {
   --soleil-x: 50%; --soleil-y: calc(var(--entete) + var(--haut-securite) + 100px); /* en px : ne bouge pas si la hauteur du bandeau change */
   position: relative; overflow: hidden; color: var(--blanc); isolation: isolate;
@@ -983,22 +983,22 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .rayons-liste { min-height: 101px; }
 @media (min-width: 768px) { .rayons-liste { min-height: 113px; } }
 
-/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
-/* 7. Zéros barrés dans le code, s'il y en a un jour sur le site */
+/* ---------- Finitions ---------- */
+/* Zéros barrés dans le code, s'il y en a un jour sur le site */
 code, kbd, samp, pre { font-variant-numeric: slashed-zero; }
-/* 8. Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
+/* Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
 .diapo:not(.active) .diapo-visuel img { opacity: 1; }
-/* 17. Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
+/* Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
 p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
-/* 9. Le texte sélectionné ressort aux couleurs de la maison */
+/* Le texte sélectionné ressort aux couleurs de la maison */
 ::selection { background: var(--jaune); color: var(--noir); }
-/* 11. Toujours un anneau de focus visible, champs de saisie compris */
+/* Toujours un anneau de focus visible, champs de saisie compris */
 .saisie:focus-visible, .zone:focus-visible, .recherche input:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
-/* 13. Pas de petit texte trop fin */
+/* Pas de petit texte trop fin */
 .petit-texte, .carte-pied, .plat p { font-weight: 500; }
-/* 16. Ombre portée du plat teintée par la couleur du fond */
+/* Ombre portée du plat teintée par la couleur du fond */
 .diapo-visuel img { filter: drop-shadow(0 22px 18px rgba(90, 0, 8, .5)); }
-/* 5 et 12. Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
+/* Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
 @media (max-width: 359px) {
   .infos-contenu { padding: 16px; }
   .horaires { font-size: .8rem; }
@@ -1038,7 +1038,7 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   background: var(--rouge); color: var(--blanc); font-size: .86rem; font-weight: 800;
 }
-/* Bandeau « Commandez en 2 minutes » : texte seul, sans maquette de téléphone */
+/* Bandeau « Commandez en 2 minutes » : texte seul */
 @media (min-width: 860px) {
   .bj-wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .bj-texte { justify-items: center; text-align: center; max-width: 720px; margin-inline: auto; }
@@ -1048,9 +1048,9 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
 .option input:checked + span .prix { color: var(--rouge-fonce); }
 
 /* =====================================================================
-   THÈME « ENSEIGNE » (déc. 2026) : plus adulte, même rouge et jaune.
+   THÈME « ENSEIGNE » : même rouge et jaune.
    Titres en capitales condensées à l'aspect usé, surtitres écrits à la
-   main, rouge plus profond (même famille d'effets que Jumeaux Factory).
+   main, rouge plus profond.
    ===================================================================== */
 @font-face { font-family: 'Bebas Neue'; src: url('../fonts/bebas-neue-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Kaushan Script'; src: url('../fonts/kaushan-script-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -1119,7 +1119,7 @@ body {
 /* Supplément gratiné : espace entre le mot et le prix */
 .prix-supp { margin-left: .35em; }
 
-/* ---------- Aperçu avant signature (à retirer à la signature du gérant) ----------
+/* ---------- Aperçu ----------
    Bandeau discret en haut de chaque page ; sur l'accueil il reste fixe et pousse l'en-tête vers le bas. */
 .apercu-bandeau { position: relative; z-index: 50; background: var(--noir); color: #fff; font-size: .8rem; line-height: 1.3; text-align: center; padding: 7px 16px; }
 .apercu-bandeau a { color: inherit; font-weight: 700; text-underline-offset: 2px; }
@@ -1130,25 +1130,22 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .apercu-mention { background: #fff; border-left: 4px solid var(--rouge); padding: 12px 14px; border-radius: 6px; }
 
 /* =====================================================================
-   Plus « fait main », moins « fait par une IA » (21/12/2026)
-   Ni étincelles, ni halo, ni rayons qui tournent, ni vague décorative,
-   ni pastilles partout, ni petites capitales espacées, ni flèche sur
-   les boutons. L'écriture manuscrite et les lettres usées restent.
+   Retouches (21/12/2026)
    ===================================================================== */
-/* Fond clair neutre au lieu du crème */
+/* Fond clair neutre */
 :root { --creme: #f6f6f4; --creme-2: #ececea; }
-/* Le disque derrière le plat : à plat, sans anneaux lumineux */
+/* Le disque derrière le plat */
 .hero .soleil { background: var(--jaune); box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .45); }
 @media (min-width: 768px) { .hero .soleil { box-shadow: 0 50px 90px -34px rgba(0, 0, 0, .5); } }
-/* Ouvert ou fermé : du texte, sans point vert ni pastille */
+/* Ouvert ou fermé : en texte */
 .statut, .entete .statut { background: none; border: 0; padding: 0; gap: 0; }
 .statut::before { content: none; }
-/* Sous le plat : une ligne d'infos au lieu de trois pastilles */
+/* Sous le plat : une ligne d'infos */
 .hero .rassure { gap: 6px 20px; }
 .hero .rassure li { padding: 0; background: none; border: 0; border-radius: 0; }
-/* Texte normal au lieu des petites capitales espacées */
+/* Texte en casse normale */
 .btn, .btn-faim, .nav a, .rayon span, .offre p, .offre-lien, .badge, .pied-titre, .champ legend, .champ > label, .commande h3, .suggestions h3, .total, .avis-carte .nom, .ligne-nom { text-transform: none; letter-spacing: normal; }
-/* Comment commander : une phrase, pas trois ronds numérotés */
+/* Comment commander : une phrase */
 .etapes .wrap { display: block; text-align: center; }
 .etapes-titre { margin: 0 0 4px; }
 .etapes-texte { margin: 0 auto; max-width: 46em; font-size: .92rem; line-height: 1.5; color: var(--gris); }
@@ -1248,3 +1245,15 @@ dialog .toast { position: absolute; top: calc(var(--haut-securite) + 76px); bott
 /* Page introuvable : même rouge profond et mêmes titres que l'accueil */
 .page-404 { background: radial-gradient(140% 100% at 70% 30%, #c3141c 0%, var(--rouge-profond) 48%, #3e0609 100%); }
 .page-404 h1 { font-family: var(--f-titre); font-weight: 400; font-size: clamp(2.3rem, 9vw, 3rem); line-height: 1; letter-spacing: .02em; }
+
+/* =====================================================================
+   Plus simple à comprendre (25/12/2026)
+   ===================================================================== */
+/* Le message « ajouté » se lit en entier, sur deux lignes s'il le faut */
+@media (max-width: 1023px) {
+  .toast.avec-action span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+}
+/* Bouton de la fiche : « Ajouter au panier », et seulement « Ajouter » sur les petits téléphones */
+@media (max-width: 389px) { .fiche-pied .mot-panier { display: none; } }
+/* « 87 % recommandé » tient sur une ligne, même sur les petits téléphones */
+.plat-note { white-space: nowrap; }
